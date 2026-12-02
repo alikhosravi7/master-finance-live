@@ -22,13 +22,40 @@ body.dark .foot{color:#777d99}
 <article class="card span8"><div class="cardhead"><b>بازار رمزارزها</b><small><span class="pill">BINANCE SPOT</span> <span id="cryptoState">در حال اتصال</span></small></div><table><thead><tr><th>دارایی</th><th>قیمت USD</th><th>تغییر ۲۴ساعته</th><th>وضعیت / آخرین به‌روزرسانی</th></tr></thead><tbody id="cryptoRows"><tr><td colspan="4" class="neutral">در حال دریافت داده...</td></tr></tbody></table><p class="note">قیمت‌ها از Binance Spot می‌آیند. REST برای مقدار اولیه و تغییر ۲۴ساعته؛ WebSocket برای به‌روزرسانی لحظه‌ای. این داده‌ها معادل دفتر سفارش یا جریان معاملات Futures نیستند.</p></article>
 <article class="card span4"><div class="cardhead"><b>فارکس و طلا</b><small>منابع مستقل</small></div><div class="mini"><div class="quote"><small>EUR / USD</small><strong id="eurusd">—</strong><em id="eurMeta">در انتظار نرخ مرجع</em></div><div class="quote"><small>GBP / USD</small><strong id="gbpusd">—</strong><em id="gbpMeta">در انتظار نرخ مرجع</em></div><div class="quote"><small>XAU / USD · اونس</small><strong id="xauusd">—</strong><em id="xauMeta">منبع تأیید نشده</em></div><div class="quote"><small>USOIL</small><strong>—</strong><em>منبع تأییدشده متصل نیست</em></div></div><p class="note">Frankfurter نرخ مرجع روزانه است، نه تیک زنده. قیمت طلا تا زمان اعتبارسنجی پاسخ XAUS نمایش داده نمی‌شود.</p></article>
 
-<div style="width:100%;height:520px;margin:12px 0 20px;border:1px solid #30344d;border-radius:14px;overflow:hidden;background:#0b0e18">
-  <iframe
-    src="https://www.tradingview.com/widgetembed/?symbol=BINANCE%3ABTCUSDT&interval=15&theme=dark&style=1&locale=en&toolbarbg=0b0e18&enable_publishing=false&hide_top_toolbar=false&allow_symbol_change=true&saveimage=false&hideideas=true"
-    style="width:100%;height:100%;border:0"
-    allowfullscreen>
-  </iframe>
-</div>
+<div id="tv_chart_container" style="width:100%;height:600px;min-height:600px;border:1px solid #30344d;border-radius:14px;overflow:hidden;background:#0b0e18"></div>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+(function () {
+  function createMFChart() {
+    if (typeof TradingView === "undefined") {
+      setTimeout(createMFChart, 500);
+      return;
+    }
+
+    new TradingView.widget({
+      autosize: true,
+      symbol: "BINANCE:BTCUSDT",
+      interval: "15",
+      timezone: "Etc/UTC",
+      theme: "dark",
+      style: "1",
+      locale: "en",
+      enable_publishing: false,
+      allow_symbol_change: true,
+      hide_side_toolbar: false,
+      withdateranges: true,
+      details: true,
+      hotlist: false,
+      calendar: false,
+      container_id: "tv_chart_container"
+    });
+  }
+
+  createMFChart();
+})();
+</script>
+
 <article class="card span12"><div class="cardhead"><b>موتور کندل و داده خام برای تحلیل ICT</b><div class="controls"><select id="cSymbol"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>ADAUSDT</option><option>DOGEUSDT</option><option>SHIBUSDT</option></select><select id="cInterval"><option value="1m">1 دقیقه</option><option value="5m">5 دقیقه</option><option value="15m" selected>15 دقیقه</option><option value="1h">1 ساعت</option><option value="4h">4 ساعت</option></select><button class="btn" id="loadCandles">دریافت کندل‌ها</button></div></div><div class="chartwrap"><table id="candleTable"><thead><tr><th>زمان UTC</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr></thead><tbody id="candleRows"><tr><td colspan="6" class="neutral">برای دریافت داده، دکمه دریافت کندل‌ها را بزنید.</td></tr></tbody></table></div><p class="note" id="candleMeta">منبع: Binance Spot REST · آخرین ۱۲ کندل بسته‌شده/درحال‌تشکیل · برای تحلیل ساختار بازار باید زمان بسته‌شدن کندل نیز لحاظ شود.</p></article>
 <article class="card span6"><div class="cardhead"><b>وضعیت اتصال منابع</b><button class="btn" id="refresh">بررسی مجدد</button></div><table><tbody><tr><td>Binance REST</td><td id="restStatus" class="neutral">در انتظار</td></tr><tr><td>Binance WebSocket</td><td id="wsStatus" class="neutral">در انتظار</td></tr><tr><td>Frankfurter FX</td><td id="fxStatus" class="neutral">در انتظار</td></tr><tr><td>XAUS Gold</td><td id="goldStatus" class="neutral">در انتظار</td></tr></tbody></table></article>
 <article class="card span6"><div class="cardhead"><b>محدودیت‌ها و کنترل کیفیت</b><small>شفافیت داده</small></div><p class="note">• کریپتو: Spot؛ برای تحلیل مشتقات به منبع Futures و Open Interest/Funding جدا نیاز است.<br>• فارکس: نرخ مرجع روزانه؛ برای اسکالپ مناسب نیست.<br>• طلا: فقط پس از شناسایی قطعی فیلد قیمت و timestamp نمایش داده خواهد شد.<br>• نفت: بدون منبع تأییدشده، عدد ساختگی تولید نمی‌شود.<br>• این نسخه فقط داده‌خوان است و سفارش معاملاتی ارسال نمی‌کند.</p></article>
