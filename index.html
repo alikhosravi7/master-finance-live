@@ -32,9 +32,9 @@ body.dark .foot{color:#777d99}
 <script>
 (function () {
   var chartReady = false;
-  var chartContainer = document.getElementById("tv_chart_container");
-  var symbolSelect = document.getElementById("cSymbol");
-  var intervalSelect = document.getElementById("cInterval");
+  var chartContainer;
+  var symbolSelect;
+  var intervalSelect;
 
   var intervalMap = {
     "1m": "1",
@@ -49,7 +49,10 @@ body.dark .foot{color:#777d99}
       setTimeout(createMFChart, 500);
       return;
     }
-    if (!chartContainer || !symbolSelect || !intervalSelect) return;
+    if (!chartContainer || !symbolSelect || !intervalSelect) {
+      setTimeout(createMFChart, 250);
+      return;
+    }
 
     var selectedSymbol = "BINANCE:" + symbolSelect.value;
     var selectedInterval = intervalMap[intervalSelect.value] || "15";
@@ -80,10 +83,22 @@ body.dark .foot{color:#777d99}
     createMFChart();
   }
 
-  if (symbolSelect) symbolSelect.addEventListener("change", updateMFChart);
-  if (intervalSelect) intervalSelect.addEventListener("change", updateMFChart);
+  function initMFChart() {
+    chartContainer = document.getElementById("tv_chart_container");
+    symbolSelect = document.getElementById("cSymbol");
+    intervalSelect = document.getElementById("cInterval");
 
-  createMFChart();
+    if (symbolSelect) symbolSelect.addEventListener("change", updateMFChart);
+    if (intervalSelect) intervalSelect.addEventListener("change", updateMFChart);
+
+    createMFChart();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initMFChart);
+  } else {
+    initMFChart();
+  }
 })();
 </script>
 
