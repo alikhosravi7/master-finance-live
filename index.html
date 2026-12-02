@@ -31,16 +31,34 @@ body.dark .foot{color:#777d99}
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>
 (function () {
+  var chartReady = false;
+  var chartContainer = document.getElementById("tv_chart_container");
+  var symbolSelect = document.getElementById("cSymbol");
+  var intervalSelect = document.getElementById("cInterval");
+
+  var intervalMap = {
+    "1m": "1",
+    "5m": "5",
+    "15m": "15",
+    "1h": "60",
+    "4h": "240"
+  };
+
   function createMFChart() {
     if (typeof TradingView === "undefined") {
       setTimeout(createMFChart, 500);
       return;
     }
+    if (!chartContainer || !symbolSelect || !intervalSelect) return;
 
+    var selectedSymbol = "BINANCE:" + symbolSelect.value;
+    var selectedInterval = intervalMap[intervalSelect.value] || "15";
+
+    chartContainer.innerHTML = "";
     new TradingView.widget({
       autosize: true,
-      symbol: "BINANCE:BTCUSDT",
-      interval: "15",
+      symbol: selectedSymbol,
+      interval: selectedInterval,
       timezone: "Etc/UTC",
       theme: "dark",
       style: "1",
@@ -54,7 +72,16 @@ body.dark .foot{color:#777d99}
       calendar: false,
       container_id: "tv_chart_container"
     });
+    chartReady = true;
   }
+
+  function updateMFChart() {
+    if (!chartReady) return;
+    createMFChart();
+  }
+
+  if (symbolSelect) symbolSelect.addEventListener("change", updateMFChart);
+  if (intervalSelect) intervalSelect.addEventListener("change", updateMFChart);
 
   createMFChart();
 })();
