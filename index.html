@@ -594,15 +594,15 @@ async function askAI(q){const url=endpoint();if(!url){const actions=localControl
     if(typeof loadCandles!=='function')throw Error('تابع دریافت کندل موجود نیست');
     await loadCandles();
     if(typeof connectWS==='function')connectWS();
-    const count=Array.isArray(analysisCandles)?analysisCandles.filter(x=>x.closed).length:0;
-    if(count>0)add('completed','load_selected_candles',count+' کندل بسته برای '+$('cSymbol').value+' / '+$('cInterval').value+' در حافظه تحلیل موجود است');
-    else{add('failed','load_selected_candles','پس از تغییر نماد/تایم‌فریم کندل بسته دریافت نشد');blocked=true}
+    const count=Array.isArray(analysisCandles)?analysisCandles.filter(x=>x.closed).length:0,meta=$('candleMeta')?.textContent||'',tableError=$('candleRows')?.textContent.includes('خطا در دریافت کندل');
+    if(count>0&&meta.includes($('cSymbol').value)&&meta.includes($('cInterval').value)&&!tableError)add('completed','load_selected_candles',count+' کندل بسته برای '+$('cSymbol').value+' / '+$('cInterval').value+' در حافظه تحلیل موجود است');
+    else{add('failed','load_selected_candles','داده تازه برای نماد/تایم‌فریم انتخابی تأیید نشد؛ '+meta.slice(0,160));blocked=true}
    }catch(e){add('failed','load_selected_candles',String(e&&e.message||e).slice(0,220));blocked=true}
   }else if(explicitLoad&&!historyLoaded&&!blocked){
    try{
     await loadCandles();if(typeof connectWS==='function')connectWS();
-    const count=Array.isArray(analysisCandles)?analysisCandles.filter(x=>x.closed).length:0;
-    if(count>0)add('completed','load_candles',count+' کندل بسته دریافت شد');else{add('failed','load_candles','کندل بسته‌ای دریافت نشد');blocked=true}
+    const count=Array.isArray(analysisCandles)?analysisCandles.filter(x=>x.closed).length:0,meta=$('candleMeta')?.textContent||'',tableError=$('candleRows')?.textContent.includes('خطا در دریافت کندل');
+    if(count>0&&meta.includes($('cSymbol').value)&&meta.includes($('cInterval').value)&&!tableError)add('completed','load_candles',count+' کندل بسته برای '+$('cSymbol').value+' / '+$('cInterval').value+' تأیید شد');else{add('failed','load_candles','دریافت کندل برای انتخاب فعلی تأیید نشد؛ '+meta.slice(0,160));blocked=true}
    }catch(e){add('failed','load_candles',String(e&&e.message||e).slice(0,220));blocked=true}
   }
   if(!blocked&&refreshAnalysis){
