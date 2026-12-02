@@ -103,7 +103,7 @@ body.dark .foot{color:#777d99}
 </script>
 
 <article class="card span12"><div class="cardhead"><b>موتور کندل و داده خام برای تحلیل ICT</b><div class="controls"><select id="cSymbol"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>ADAUSDT</option><option>DOGEUSDT</option><option>SHIBUSDT</option></select><select id="cInterval"><option value="1m">1 دقیقه</option><option value="5m">5 دقیقه</option><option value="15m" selected>15 دقیقه</option><option value="1h">1 ساعت</option><option value="4h">4 ساعت</option></select><button class="btn" id="loadCandles">دریافت کندل‌ها</button></div></div><div class="chartwrap"><table id="candleTable"><thead><tr><th>زمان UTC</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr></thead><tbody id="candleRows"><tr><td colspan="6" class="neutral">برای دریافت داده، دکمه دریافت کندل‌ها را بزنید.</td></tr></tbody></table></div><p class="note" id="candleMeta">منبع: Binance Spot REST · آخرین ۱۲ کندل بسته‌شده/درحال‌تشکیل · برای تحلیل ساختار بازار باید زمان بسته‌شدن کندل نیز لحاظ شود.</p></article>
-<article class="card span12"><div class="cardhead"><b>تحلیل ساختار بازار ICT · نسخه آزمایشی</b><small id="ictState">در انتظار داده کندل بسته‌شده</small></div><div class="metric-grid"><div class="metric"><small>جهت ساختار</small><strong id="ictBias">—</strong></div><div class="metric"><small>آخرین رویداد ساختاری</small><strong id="ictEvent">—</strong></div><div class="metric"><small>آخرین Swing High</small><strong id="ictHigh">—</strong></div><div class="metric"><small>آخرین Swing Low</small><strong id="ictLow">—</strong></div></div><div class="analysis-detail" id="ictDetail">این بخش فقط کندل‌های بسته‌شده را بررسی می‌کند. Swing با پنجره دو کندلی در هر سمت تأیید می‌شود؛ شکست ساختار فقط با بسته‌شدن قیمت آن‌سوی سطح ثبت خواهد شد. این خروجی هنوز سیگنال ورود نیست.</div></article><article class="card span6"><div class="cardhead"><b>وضعیت اتصال منابع</b><button class="btn" id="refresh">بررسی مجدد</button></div><table><tbody><tr><td>Binance REST</td><td id="restStatus" class="neutral">در انتظار</td></tr><tr><td>Binance WebSocket</td><td id="wsStatus" class="neutral">در انتظار</td></tr><tr><td>Frankfurter FX</td><td id="fxStatus" class="neutral">در انتظار</td></tr><tr><td>XAUS Gold</td><td id="goldStatus" class="neutral">در انتظار</td></tr></tbody></table></article>
+<article class="card span12"><div class="cardhead"><b>تحلیل ساختار بازار ICT · نسخه آزمایشی</b><small id="ictState">در انتظار داده کندل بسته‌شده</small></div><div class="metric-grid"><div class="metric"><small>جهت ساختار</small><strong id="ictBias">—</strong></div><div class="metric"><small>آخرین رویداد ساختاری</small><strong id="ictEvent">—</strong></div><div class="metric"><small>آخرین Swing High</small><strong id="ictHigh">—</strong></div><div class="metric"><small>آخرین Swing Low</small><strong id="ictLow">—</strong></div><div class="metric"><small>Displacement</small><strong id="ictDisplacement">—</strong></div><div class="metric"><small>آخرین FVG</small><strong id="ictFvg">—</strong></div></div><div class="analysis-detail" id="ictDetail">این بخش فقط کندل‌های بسته‌شده را بررسی می‌کند. Swing با پنجره دو کندلی در هر سمت تأیید می‌شود؛ شکست ساختار فقط با بسته‌شدن قیمت آن‌سوی سطح ثبت خواهد شد. این خروجی هنوز سیگنال ورود نیست.</div></article><article class="card span6"><div class="cardhead"><b>وضعیت اتصال منابع</b><button class="btn" id="refresh">بررسی مجدد</button></div><table><tbody><tr><td>Binance REST</td><td id="restStatus" class="neutral">در انتظار</td></tr><tr><td>Binance WebSocket</td><td id="wsStatus" class="neutral">در انتظار</td></tr><tr><td>Frankfurter FX</td><td id="fxStatus" class="neutral">در انتظار</td></tr><tr><td>XAUS Gold</td><td id="goldStatus" class="neutral">در انتظار</td></tr></tbody></table></article>
 <article class="card span6"><div class="cardhead"><b>محدودیت‌ها و کنترل کیفیت</b><small>شفافیت داده</small></div><p class="note">• کریپتو: Spot؛ برای تحلیل مشتقات به منبع Futures و Open Interest/Funding جدا نیاز است.<br>• فارکس: نرخ مرجع روزانه؛ برای اسکالپ مناسب نیست.<br>• طلا: فقط پس از شناسایی قطعی فیلد قیمت و timestamp نمایش داده خواهد شد.<br>• نفت: بدون منبع تأییدشده، عدد ساختگی تولید نمی‌شود.<br>• این نسخه فقط داده‌خوان است و سفارش معاملاتی ارسال نمی‌کند.</p></article>
 </section><div class="foot">MASTER FINANCE · MARKET DATA ENGINE V1.3 · داده‌ها فقط پس از دریافت موفق از منبع نمایش داده می‌شوند.</div></main>
 <script>
@@ -156,13 +156,40 @@ function analyzeICTStructure(){
   }
  }
  const lastH=highs[highs.length-1],lastL=lows[lows.length-1],lastEvent=events[events.length-1];
+ const displacements=[];
+ for(let i=10;i<a.length;i++){
+  const bar=a[i],range=bar.h-bar.l,body=Math.abs(bar.c-bar.o);
+  const prior=a.slice(Math.max(0,i-10),i);
+  const avgBody=prior.reduce((s,x)=>s+Math.abs(x.c-x.o),0)/prior.length;
+  const closePos=range>0?(bar.c-bar.l)/range:0.5;
+  if(avgBody>0&&body>=avgBody*1.5&&range>0&&body/range>=0.65){
+   if(bar.c>bar.o&&closePos>=0.75)displacements.push({dir:'bull',t:bar.t,bodyRatio:body/avgBody});
+   else if(bar.c<bar.o&&closePos<=0.25)displacements.push({dir:'bear',t:bar.t,bodyRatio:body/avgBody});
+  }
+ }
+ const gaps=[];
+ for(let i=2;i<a.length;i++){
+  const left=a[i-2],right=a[i];
+  if(right.l>left.h)gaps.push({dir:'bull',t:right.t,lo:left.h,hi:right.l,filled:false});
+  else if(right.h<left.l)gaps.push({dir:'bear',t:right.t,lo:right.h,hi:left.l,filled:false});
+ }
+ gaps.forEach(g=>{
+  const origin=a.findIndex(x=>x.t===g.t);
+  for(let j=origin+1;j<a.length;j++){
+   if(g.dir==='bull'&&a[j].l<=g.lo){g.filled=true;break}
+   if(g.dir==='bear'&&a[j].h>=g.hi){g.filled=true;break}
+  }
+ });
+ const lastDisp=displacements[displacements.length-1],lastGap=gaps[gaps.length-1];
+ $('ictDisplacement').textContent=lastDisp?(lastDisp.dir==='bull'?'صعودی':'نزولی')+' · '+lastDisp.bodyRatio.toFixed(1)+'×':'یافت نشد';
+ $('ictFvg').textContent=lastGap?(lastGap.dir==='bull'?'صعودی':'نزولی')+' · '+(lastGap.filled?'پرشده':'باز'):'یافت نشد';
  $('ictBias').textContent=bias;
  $('ictEvent').textContent=lastEvent?lastEvent.kind:'بدون شکست تأییدشده';
  $('ictHigh').textContent=lastH?fmtPrice(lastH.p):'—';
  $('ictLow').textContent=lastL?fmtPrice(lastL.p):'—';
  state.textContent=a.length+' کندل بسته‌شده · '+highs.length+' سقف و '+lows.length+' کف تأییدشده · '+events.length+' شکست';
  const eventText=events.slice(-4).reverse().map(e=>e.kind+' ('+new Date(e.t).toISOString().slice(0,16).replace('T',' ')+' UTC، سطح '+fmtPrice(e.level)+')').join(' | ');
- $('ictDetail').textContent='نماد '+$('cSymbol').value+' · تایم‌فریم '+$('cInterval').value+' · '+(lastEvent?'آخرین رویداد: '+new Date(lastEvent.t).toISOString().slice(0,16).replace('T',' ')+' UTC · سطح '+fmtPrice(lastEvent.level):'هنوز شکست ساختاری ثبت نشده')+' · رویدادهای اخیر: '+(eventText||'—')+' · الگوریتم: پیوت 2/2، فقط شکست با بسته‌شدن کندل و هر سطح فقط یک‌بار شمرده می‌شود. این تشخیص ساختار اولیه است و هنوز فیلتر نقدینگی/Displacement ندارد.';
+ $('ictDetail').textContent='نماد '+$('cSymbol').value+' · تایم‌فریم '+$('cInterval').value+' · '+(lastEvent?'آخرین رویداد: '+new Date(lastEvent.t).toISOString().slice(0,16).replace('T',' ')+' UTC · سطح '+fmtPrice(lastEvent.level):'هنوز شکست ساختاری ثبت نشده')+' · رویدادهای اخیر: '+(eventText||'—')+' · Displacement: بدنه حداقل 1.5 برابر میانگین 10 کندل قبل و حداقل 65٪ دامنه کندل؛ FVG: شکاف سه‌کندلی کلاسیک، وضعیت پرشدن فقط با عبور کامل از محدوده سنجیده می‌شود. این‌ها فیلترهای اولیه‌اند و هنوز با بک‌تست اعتبارسنجی نشده‌اند.';
 }
 function setAnalysisCandles(rows){
  analysisCandles=rows.map(k=>({t:Number(k[0]),o:Number(k[1]),h:Number(k[2]),l:Number(k[3]),c:Number(k[4]),v:Number(k[5]),closed:Number(k[6])<Date.now()||Number(k[6])===0}));
