@@ -694,6 +694,7 @@ async function askAI(q){const url=endpoint();if(!url){const actions=localControl
   result.finishedAt=new Date().toISOString();
   result.summary='قبل: '+before.issues.length+' مورد؛ بعد: '+result.afterDiagnostics.issues.length+' مورد؛ سلامت '+result.afterHealth.score+'/100'+(result.recovery.attempted?'؛ بازیابی کندل '+(result.recovery.ok?'موفق':'ناموفق/تأییدنشده'):'؛ بدون بازیابی خودکار');
   window.MF_LAST_ERROR_MANAGER=result;
+  if(window.MFActivityLog)window.MFActivityLog.add('recovery',result.remainingCodes.length?'warning':'success','نتیجه مدیریت خطا',result.summary+'؛ رفع‌شده: '+result.resolvedCodes.length+'؛ باقی‌مانده: '+result.remainingCodes.length);
   return result;
  }
 
