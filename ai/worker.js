@@ -47,6 +47,7 @@ const SYSTEM_PROMPT = `تو دستیار هوشمند اختصاصی نرم‌ا
   * load_history: دریافت تاریخچه در بازه‌ای که کاربر قبلاً در پنل تعیین کرده است؛ اگر تاریخ تعیین نشده، به‌جای اجرای آن سؤال بپرس.
   * run_backtest: اجرای بک‌تست روی داده‌های فعلی بارگذاری‌شده
   * refresh_market: به‌روزرسانی داده‌های بازار
+  * refresh_analysis: اجرای مجدد تحلیل ساختار ICT، ستاپ LCR و طرح معامله روی کندل‌های بسته‌شده فعلی
   * set_theme: value برابر dark یا light
   * set_candle_panel: value برابر hidden یا visible
   * focus_section: value یکی از chart, candles, setup, trade, backtest, markets, fx
@@ -115,7 +116,7 @@ export default {
         if (!action || typeof action.type !== "string") continue;
         if (action.type === "set_symbol" && symbols.has(action.value)) validActions.push({ type: action.type, value: action.value });
         else if (action.type === "set_timeframe" && frames.has(action.value)) validActions.push({ type: action.type, value: action.value });
-        else if (["load_candles","load_history","run_backtest","refresh_market"].includes(action.type)) validActions.push({ type: action.type });
+        else if (["load_candles","load_history","run_backtest","refresh_market","refresh_analysis"].includes(action.type)) validActions.push({ type: action.type });
         else if (action.type === "set_theme" && ["dark","light"].includes(action.value)) validActions.push({ type: action.type, value: action.value });
         else if (action.type === "set_candle_panel" && ["hidden","visible"].includes(action.value)) validActions.push({ type: action.type, value: action.value });
         else if (action.type === "focus_section" && ["chart","candles","setup","trade","backtest","markets","fx"].includes(action.value)) validActions.push({ type: action.type, value: action.value });
