@@ -653,7 +653,7 @@ async function askAI(q){const url=endpoint();if(!url){const actions=localControl
     if(recovered.ok)add('completed','load_selected_candles',recovered.count+' کندل بسته برای '+$('cSymbol').value+' / '+$('cInterval').value+' تأیید شد'+(recovered.attempts.length>1?'؛ پس از یک تلاش بازیابی':''));
     else{add('failed','load_selected_candles','پس از حداکثر دو تلاش، داده معتبر تأیید نشد؛ '+recovered.meta.slice(0,160));blocked=true}
    }catch(e){add('failed','load_selected_candles',String(e&&e.message||e).slice(0,220));blocked=true}
-  }else if(explicitLoad&&!historyLoaded&&!blocked){
+  }else if((explicitLoad||explicitRecover)&&!historyLoaded&&!blocked){
    try{
     const recovered=await loadCandlesWithRecovery();report.recovery={component:'candles',attempts:recovered.attempts};
     if(recovered.ok)add('completed',explicitRecover?'recover_data':'load_candles',recovered.count+' کندل بسته تأیید شد'+(recovered.attempts.length>1?'؛ پس از یک تلاش بازیابی':''));
