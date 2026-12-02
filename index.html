@@ -103,7 +103,7 @@ body.dark .foot{color:#777d99}
 </script>
 
 <article class="card span12"><div class="cardhead"><b>موتور کندل و داده خام برای تحلیل ICT</b><div class="controls"><select id="cSymbol"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>ADAUSDT</option><option>DOGEUSDT</option><option>SHIBUSDT</option></select><select id="cInterval"><option value="1m">1 دقیقه</option><option value="5m">5 دقیقه</option><option value="15m" selected>15 دقیقه</option><option value="1h">1 ساعت</option><option value="4h">4 ساعت</option></select><button class="btn" id="loadCandles">دریافت کندل‌ها</button></div></div><div class="chartwrap"><table id="candleTable"><thead><tr><th>زمان UTC</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr></thead><tbody id="candleRows"><tr><td colspan="6" class="neutral">برای دریافت داده، دکمه دریافت کندل‌ها را بزنید.</td></tr></tbody></table></div><p class="note" id="candleMeta">منبع: Binance Spot REST · آخرین ۱۲ کندل بسته‌شده/درحال‌تشکیل · برای تحلیل ساختار بازار باید زمان بسته‌شدن کندل نیز لحاظ شود.</p></article>
-<article class="card span12"><div class="cardhead"><b>تحلیل ساختار بازار ICT · نسخه آزمایشی</b><small id="ictState">در انتظار داده کندل بسته‌شده</small></div><div class="metric-grid"><div class="metric"><small>جهت ساختار</small><strong id="ictBias">—</strong></div><div class="metric"><small>آخرین رویداد ساختاری</small><strong id="ictEvent">—</strong></div><div class="metric"><small>آخرین Swing High</small><strong id="ictHigh">—</strong></div><div class="metric"><small>آخرین Swing Low</small><strong id="ictLow">—</strong></div><div class="metric"><small>Displacement</small><strong id="ictDisplacement">—</strong></div><div class="metric"><small>آخرین FVG</small><strong id="ictFvg">—</strong></div><div class="metric"><small>Equal Highs (EQH)</small><strong id="ictEqh">—</strong></div><div class="metric"><small>Equal Lows (EQL)</small><strong id="ictEql">—</strong></div><div class="metric"><small>آخرین Liquidity Sweep</small><strong id="ictSweep">—</strong></div><div class="metric"><small>آخرین Order Block</small><strong id="ictOb">—</strong></div></div><div class="analysis-detail" id="ictDetail">این بخش فقط کندل‌های بسته‌شده را بررسی می‌کند. Swing با پنجره دو کندلی در هر سمت تأیید می‌شود؛ شکست ساختار فقط با بسته‌شدن قیمت آن‌سوی سطح ثبت خواهد شد. این خروجی هنوز سیگنال ورود نیست.</div></article><article class="card span6"><div class="cardhead"><b>وضعیت اتصال منابع</b><button class="btn" id="refresh">بررسی مجدد</button></div><table><tbody><tr><td>Binance REST</td><td id="restStatus" class="neutral">در انتظار</td></tr><tr><td>Binance WebSocket</td><td id="wsStatus" class="neutral">در انتظار</td></tr><tr><td>Frankfurter FX</td><td id="fxStatus" class="neutral">در انتظار</td></tr><tr><td>XAUS Gold</td><td id="goldStatus" class="neutral">در انتظار</td></tr></tbody></table></article>
+<article class="card span12"><div class="cardhead"><b>تحلیل ساختار بازار ICT · نسخه آزمایشی</b><small id="ictState">در انتظار داده کندل بسته‌شده</small></div><div class="metric-grid"><div class="metric"><small>جهت ساختار</small><strong id="ictBias">—</strong></div><div class="metric"><small>آخرین رویداد ساختاری</small><strong id="ictEvent">—</strong></div><div class="metric"><small>آخرین Swing High</small><strong id="ictHigh">—</strong></div><div class="metric"><small>آخرین Swing Low</small><strong id="ictLow">—</strong></div><div class="metric"><small>Displacement</small><strong id="ictDisplacement">—</strong></div><div class="metric"><small>آخرین FVG</small><strong id="ictFvg">—</strong></div><div class="metric"><small>Equal Highs (EQH)</small><strong id="ictEqh">—</strong></div><div class="metric"><small>Equal Lows (EQL)</small><strong id="ictEql">—</strong></div><div class="metric"><small>آخرین Liquidity Sweep</small><strong id="ictSweep">—</strong></div><div class="metric"><small>آخرین Order Block</small><strong id="ictOb">—</strong></div></div><div class="analysis-detail" id="ictDetail">این بخش فقط کندل‌های بسته‌شده را بررسی می‌کند. Swing با پنجره دو کندلی در هر سمت تأیید می‌شود؛ شکست ساختار فقط با بسته‌شدن قیمت آن‌سوی سطح ثبت خواهد شد. این خروجی هنوز سیگنال ورود نیست.</div></article><article class="card span12"><div class="cardhead"><b>موتور تشخیص ستاپ ICT / LCR</b><small id="setupState">در انتظار داده</small></div><div class="metric-grid"><div class="metric"><small>جهت ستاپ</small><strong id="setupDirection">—</strong></div><div class="metric"><small>امتیاز هم‌گرایی</small><strong id="setupScore">—</strong></div><div class="metric"><small>وضعیت فعلی</small><strong id="setupStatus">—</strong></div><div class="metric"><small>ناحیه بازگشت</small><strong id="setupZone">—</strong></div></div><div class="analysis-detail" id="setupDetail">توالی مورد انتظار: Sweep ← Displacement ← شکست ساختاری هم‌جهت ← بازگشت به FVG/OB. این بخش موتور غربال‌گری اولیه است، نه توصیه ورود.</div></article><article class="card span6"><div class="cardhead"><b>وضعیت اتصال منابع</b><button class="btn" id="refresh">بررسی مجدد</button></div><table><tbody><tr><td>Binance REST</td><td id="restStatus" class="neutral">در انتظار</td></tr><tr><td>Binance WebSocket</td><td id="wsStatus" class="neutral">در انتظار</td></tr><tr><td>Frankfurter FX</td><td id="fxStatus" class="neutral">در انتظار</td></tr><tr><td>XAUS Gold</td><td id="goldStatus" class="neutral">در انتظار</td></tr></tbody></table></article>
 <article class="card span6"><div class="cardhead"><b>محدودیت‌ها و کنترل کیفیت</b><small>شفافیت داده</small></div><p class="note">• کریپتو: Spot؛ برای تحلیل مشتقات به منبع Futures و Open Interest/Funding جدا نیاز است.<br>• فارکس: نرخ مرجع روزانه؛ برای اسکالپ مناسب نیست.<br>• طلا: فقط پس از شناسایی قطعی فیلد قیمت و timestamp نمایش داده خواهد شد.<br>• نفت: بدون منبع تأییدشده، عدد ساختگی تولید نمی‌شود.<br>• این نسخه فقط داده‌خوان است و سفارش معاملاتی ارسال نمی‌کند.</p></article>
 </section><div class="foot">MASTER FINANCE · MARKET DATA ENGINE V1.3 · داده‌ها فقط پس از دریافت موفق از منبع نمایش داده می‌شوند.</div></main>
 <script>
@@ -170,8 +170,8 @@ function analyzeICTStructure(){
  const gaps=[];
  for(let i=2;i<a.length;i++){
   const left=a[i-2],right=a[i];
-  if(right.l>left.h)gaps.push({dir:'bull',t:right.t,lo:left.h,hi:right.l,filled:false});
-  else if(right.h<left.l)gaps.push({dir:'bear',t:right.t,lo:right.h,hi:left.l,filled:false});
+  if(right.l>left.h)gaps.push({dir:'bull',i:i,t:right.t,lo:left.h,hi:right.l,filled:false});
+  else if(right.h<left.l)gaps.push({dir:'bear',i:i,t:right.t,lo:right.h,hi:left.l,filled:false});
  }
  gaps.forEach(g=>{
   const origin=a.findIndex(x=>x.t===g.t);
@@ -196,8 +196,8 @@ function analyzeICTStructure(){
  function findSweep(level,type){
   if(!level)return null;const from=Math.max(level.endI+1,a.length-100);
   for(let i=a.length-1;i>=from;i--){const b=a[i];
-   if(type==='high'&&b.h>level.level&&b.c<level.level)return {type:'bear',t:b.t,level:level.level};
-   if(type==='low'&&b.l<level.level&&b.c>level.level)return {type:'bull',t:b.t,level:level.level};
+   if(type==='high'&&b.h>level.level&&b.c<level.level)return {type:'bear',i:i,t:b.t,level:level.level};
+   if(type==='low'&&b.l<level.level&&b.c>level.level)return {type:'bull',i:i,t:b.t,level:level.level};
   }return null;
  }
  const sweeps=[findSweep(eqh,'high'),findSweep(eql,'low')].filter(Boolean).sort((x,y)=>y.t-x.t);
@@ -225,6 +225,44 @@ function analyzeICTStructure(){
   orderBlocks.push(ob);
  });
  const lastOb=orderBlocks[orderBlocks.length-1];
+ const currentPrice=a[a.length-1].c;
+ let setup=null;
+ if(lastSweep){
+  const dir=lastSweep.type;
+  const disp=displacements.filter(d=>d.dir===dir&&d.i>lastSweep.i&&d.i<=lastSweep.i+20).slice(-1)[0];
+  if(disp){
+   const event=events.find(e=>e.dir===dir&&e.i>=disp.i&&e.i<=disp.i+3);
+   if(event){
+    const gap=gaps.filter(g=>g.dir===dir&&g.i>=disp.i&&g.i<=event.i+3).slice(-1)[0]||null;
+    const ob=orderBlocks.filter(o=>o.dir===dir&&o.confirmT===a[event.i].t).slice(-1)[0]||null;
+    const intersects=(z,p)=>!!z&&p.h>=z.lo&&p.l<=z.hi;
+    const obTouched=intersects(ob,{h:currentPrice,l:currentPrice});
+    const fvgTouched=intersects(gap,{h:currentPrice,l:currentPrice});
+    const invalid=!!ob&&ob.state==='invalidated';
+    const retraced=obTouched||fvgTouched;
+    const score=20+20+25+(gap?15:0)+(ob?10:0)+(retraced?10:0);
+    const zoneParts=[];
+    if(gap)zoneParts.push('FVG '+fmtPrice(gap.lo)+'–'+fmtPrice(gap.hi));
+    if(ob)zoneParts.push('OB '+fmtPrice(ob.lo)+'–'+fmtPrice(ob.hi));
+    let stateText='در انتظار بازگشت';
+    if(invalid||(!gap&&!ob))stateText='ستاپ نامعتبر/ناقص';
+    else if(retraced)stateText='قیمت وارد ناحیه شده؛ نیازمند تأیید';
+    setup={dir,score,stateText,zone:zoneParts.join(' | ')||'ناحیه معتبر پیدا نشد',sweep:lastSweep,disp,event,gap,ob,retraced,invalid};
+   }
+  }
+ }
+ if(!setup){
+  $('setupDirection').textContent='—';$('setupScore').textContent='—';$('setupStatus').textContent='ستاپ کامل نیست';$('setupZone').textContent='—';
+  $('setupState').textContent='توالی کامل شناسایی نشد';
+  $('setupDetail').textContent='در داده فعلی، توالی معتبر Sweep → Displacement → شکست ساختاری هم‌جهت همراه با ناحیه FVG/OB پس از شکست پیدا نشد. نبود ستاپ به معنی سیگنال معکوس نیست.';
+ }else{
+  $('setupDirection').textContent=setup.dir==='bull'?'صعودی':'نزولی';
+  $('setupScore').textContent=setup.score+'/100';
+  $('setupStatus').textContent=setup.stateText;
+  $('setupZone').textContent=setup.zone;
+  $('setupState').textContent='توالی ساختاری شناسایی شد';
+  $('setupDetail').textContent='توالی: '+(setup.dir==='bull'?'Bullish':'Bearish')+' Sweep → Displacement → '+setup.event.kind+' → '+(setup.gap?'FVG':'بدون FVG')+' / '+(setup.ob?'OB':'بدون OB')+'. امتیاز، امتیاز هم‌گرایی شروط است و احتمال برد نیست. '+(setup.retraced?'قیمت فعلی وارد حداقل یکی از نواحی شده؛ تأیید مستقل لازم است.':'قیمت هنوز به ناحیه بازگشت نرسیده است.')+' این نسخه حد ضرر، هدف و ورود خودکار تعیین نمی‌کند و هنوز بک‌تست نشده است.';
+ }
  $('ictEqh').textContent=eqh?fmtPrice(eqh.level)+' · محدوده نقدینگی':'شناسایی نشد';
  $('ictEql').textContent=eql?fmtPrice(eql.level)+' · محدوده نقدینگی':'شناسایی نشد';
  $('ictSweep').textContent=lastSweep?(lastSweep.type==='bull'?'Bullish Sweep':'Bearish Sweep')+' · '+fmtPrice(lastSweep.level):'Sweep تأیید نشد';
