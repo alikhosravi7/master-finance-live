@@ -109,6 +109,7 @@ export default {
         return json({ reply: rawReply, actions: [] }, 200, headers);
       }
       if (!parsed || typeof parsed.reply !== "string") return json({ error: "Invalid assistant response schema." }, 502, headers);
+      if (body.reviewOnly === true) return json({ reply: parsed.reply.slice(0, 4000), actions: [] }, 200, headers);
       const symbols = new Set(["BTCUSDT","ETHUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","SHIBUSDT"]);
       const frames = new Set(["1m","5m","15m","1h","4h"]);
       const validActions = [];
