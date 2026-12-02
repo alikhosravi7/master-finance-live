@@ -138,7 +138,7 @@ function renderTradePlan(a,setup,highs,lows,eqh,eql){
  const buffer=Math.max(atr*0.1,entry*0.0001);
  const stop=dir==='bull'?Math.min(zone.lo,sweepBar.l)-buffer:Math.max(zone.hi,sweepBar.h)+buffer;
  if((dir==='bull'&&stop>=entry)||(dir==='bear'&&stop<=entry)){clear('NO TRADE: جایگاه حد ضرر نسبت به ورود معتبر نیست.');return}
- const candidates=(dir==='bull'?highs.filter(p=>p.p>entry):lows.filter(p=>p.p<entry)).map(p=>p.p);
+ const candidates=(dir==='bull'?highs.filter(p=>!p.broken&&p.p>entry):lows.filter(p=>!p.broken&&p.p<entry)).map(p=>p.p);
  const pool=dir==='bull'?(eqh&&eqh.level>entry?eqh.level:null):(eql&&eql.level<entry?eql.level:null);
  if(pool!==null)candidates.push(pool);
  const target=dir==='bull'?(candidates.length?Math.min(...candidates):null):(candidates.length?Math.max(...candidates):null);
