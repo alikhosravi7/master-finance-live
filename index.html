@@ -216,7 +216,7 @@ function analyzeICTStructure(){
   if(origin<0)return;
   const candle=a[origin];
   const ob={dir:disp.dir,i:origin,t:candle.t,lo:candle.l,hi:candle.h,state:'fresh',confirmT:a[confirmingBreak.i].t};
-  for(let j=origin+1;j<a.length;j++){
+  for(let j=confirmingBreak.i+1;j<a.length;j++){
    const later=a[j];
    if(ob.dir==='bull'&&later.c<ob.lo){ob.state='invalidated';break}
    if(ob.dir==='bear'&&later.c>ob.hi){ob.state='invalidated';break}
