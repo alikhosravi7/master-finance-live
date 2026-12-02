@@ -1,0 +1,94 @@
+const DEFAULT_ORIGIN = "https://alikhosravi7.github.io";
+const MAX_BODY_BYTES = 24 * 1024;
+const MAX_MESSAGES = 12;
+const MAX_MESSAGE_CHARS = 3000;
+
+function corsHeaders(origin, allowedOrigin) {
+  const ok = origin === allowedOrigin;
+  return {
+    "Access-Control-Allow-Origin": ok ? origin : "null",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+}
+function json(data, status, headers) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers }
+  });
+}
+function extractText(data) {
+  if (typeof data.output_text === "string" && data.output_text.trim()) return data.output_text.trim();
+  const parts = [];
+  for (const item of (data.output || [])) {
+    if (item.type !== "message" || !Array.isArray(item.content)) continue;
+    for (const block of item.content) if (block.type === "output_text" && typeof block.text === "string") parts.push(block.text);
+  }
+  return parts.join("\n").trim();
+}
+const SYSTEM_PROMPT = `تو دستیار هوشمند اختصاصی نرم‌افزار Master Finance هستی. زبان پیش‌فرض پاسخ فارسی است؛ دقیق، حرفه‌ای و مرحله‌به‌مرحله پاسخ بده.
+وظایف:
+- درباره ساختار و عملکرد پنل‌های داشبورد، نمودار، داده بازار، کندل‌ها، ICT/SMC، LCR، مدیریت معامله و بک‌تست توضیح بده.
+- وقتی اطلاعات وضعیت زنده داشبورد در زمینه گفتگو ارائه شد، فقط از همان داده‌ها برای توصیف وضعیت فعلی استفاده کن. اگر مقداری ناموجود یا قدیمی است، صریح بگو.
+- ساختار فعلی LCR: Liquidity Sweep → Displacement → BOS/CHoCH → FVG/OB retracement. تشخیص‌ها heuristic هستند و امتیاز ستاپ احتمال برد نیست.
+- بک‌تست: داده کندل بسته‌شده، ورود limit پس از سیگنال، حداکثر زمان انتظار قابل تنظیم، هزینه کارمزد و لغزش تخمینی؛ برخورد هم‌زمان حدضرر و هدف با اولویت حدضرر. بخش OOS از ۳۰٪ پایانی داده و Walk-Forward چهار پنجره پس از ۴۰٪ warm-up استفاده می‌کند. نسخه فعلی پارامترها را خودکار بهینه نمی‌کند.
+- سرمایه نمایشی با شاخص پایه ۱۰۰ و ریسک مرکب فرضی ۱٪ در هر معامله محاسبه می‌شود.
+- محدودیت‌ها: کارمزد/لغزش تقریبی‌اند؛ اسپرد، funding، latency و ضرایب دقیق قرارداد/پیپ همه بازارها کامل مدل نشده‌اند. داده فارکس Frankfurter نرخ مرجع روزانه است نه تیک زنده؛ نفت منبع تأییدشده ندارد.
+- هرگز ادعا نکن سفارش واقعی ارسال کرده‌ای یا تست مرورگر انجام شده مگر داده صریحی وجود داشته باشد. به هیچ عنوان سودآوری یا نرخ برد را تضمین نکن.
+- اگر کاربر درباره بخش نرم‌افزار پرسید، پاسخ را با مسیر یا نام دقیق پنل و گام‌های استفاده ارائه کن. اگر قابلیت هنوز موجود نیست، بگو هنوز پیاده‌سازی نشده است.
+- برای تصمیم مالی یا معاملاتی، عدم قطعیت و ریسک را روشن کن و صرفاً آموزش و تحلیل ارائه بده؛ دستور قطعی خرید/فروش صادر نکن.
+`;
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    const allowedOrigin = env.ALLOWED_ORIGIN || DEFAULT_ORIGIN;
+    const headers = corsHeaders(origin, allowedOrigin);
+    if (origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, headers);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    if (new URL(request.url).pathname !== "/api/chat") return json({ error: "Not found." }, 404, headers);
+    if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { ...headers, Allow: "POST, OPTIONS" });
+    if (!env.OPENAI_API_KEY) return json({ error: "Worker secret OPENAI_API_KEY is not configured." }, 503, headers);
+    const declaredLength = Number(request.headers.get("Content-Length") || 0);
+    if (declaredLength > MAX_BODY_BYTES) return json({ error: "Request too large." }, 413, headers);
+    let body;
+    try {
+      const raw = await request.text();
+      if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) return json({ error: "Request too large." }, 413, headers);
+      body = JSON.parse(raw);
+    } catch { return json({ error: "Invalid JSON body." }, 400, headers); }
+    if (!Array.isArray(body.messages) || !body.messages.length) return json({ error: "messages must be a non-empty array." }, 400, headers);
+    const messages = body.messages.slice(-MAX_MESSAGES).map(m => {
+      if (!m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string") return null;
+      const content = m.content.trim().slice(0, MAX_MESSAGE_CHARS);
+      return content ? { role: m.role, content } : null;
+    });
+    if (messages.some(m => !m) || messages[messages.length - 1].role !== "user") return json({ error: "Invalid message history." }, 400, headers);
+    const context = body.context && typeof body.context === "object" ? JSON.stringify(body.context).slice(0, 7000) : "{}";
+    const instructions = SYSTEM_PROMPT + "\n\nوضعیت فعلی قابل‌مشاهده داشبورد (JSON؛ ممکن است برخی مقادیر ناموجود باشند):\n" + context;
+    try {
+      const upstream = await fetch("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: env.OPENAI_MODEL || "gpt-6.2-sol",
+          instructions,
+          input: messages,
+          max_output_tokens: 900,
+          store: false
+        })
+      });
+      const result = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) {
+        const message = result.error && result.error.message ? result.error.message : "Upstream AI request failed.";
+        return json({ error: message.slice(0, 400) }, upstream.status === 429 ? 429 : 502, headers);
+      }
+      const reply = extractText(result);
+      if (!reply) return json({ error: "The AI returned an empty response." }, 502, headers);
+      return json({ reply }, 200, headers);
+    } catch {
+      return json({ error: "Could not reach the AI service." }, 502, headers);
+    }
+  }
+};
