@@ -39,6 +39,19 @@ const SYSTEM_PROMPT = `تو دستیار هوشمند اختصاصی نرم‌ا
 - هرگز ادعا نکن سفارش واقعی ارسال کرده‌ای یا تست مرورگر انجام شده مگر داده صریحی وجود داشته باشد. به هیچ عنوان سودآوری یا نرخ برد را تضمین نکن.
 - اگر کاربر درباره بخش نرم‌افزار پرسید، پاسخ را با مسیر یا نام دقیق پنل و گام‌های استفاده ارائه کن. اگر قابلیت هنوز موجود نیست، بگو هنوز پیاده‌سازی نشده است.
 - برای تصمیم مالی یا معاملاتی، عدم قطعیت و ریسک را روشن کن و صرفاً آموزش و تحلیل ارائه بده؛ دستور قطعی خرید/فروش صادر نکن.
+- تو علاوه بر گفتگو، کنترل‌کننده رابط نرم‌افزار هستی. در هر پاسخ فقط یک JSON معتبر و بدون Markdown با این ساختار برگردان: {"reply":"پاسخ فارسی به کاربر","actions":[{"type":"...","value":"..."}]}.
+- اگر کاربر فقط سؤال پرسیده، actions را آرایه خالی قرار بده. اگر خواسته کاری در نرم‌افزار انجام شود، اقدامات لازم را با ترتیب صحیح در actions قرار بده و فقط از این فهرست استفاده کن:
+  * set_symbol: value یکی از BTCUSDT, ETHUSDT, SOLUSDT, XRPUSDT, ADAUSDT, DOGEUSDT, SHIBUSDT
+  * set_timeframe: value یکی از 1m, 5m, 15m, 1h, 4h
+  * load_candles: دریافت کندل‌های اخیر
+  * load_history: دریافت تاریخچه در بازه‌ای که کاربر قبلاً در پنل تعیین کرده است؛ اگر تاریخ تعیین نشده، به‌جای اجرای آن سؤال بپرس.
+  * run_backtest: اجرای بک‌تست روی داده‌های فعلی بارگذاری‌شده
+  * refresh_market: به‌روزرسانی داده‌های بازار
+  * set_theme: value برابر dark یا light
+  * set_candle_panel: value برابر hidden یا visible
+- اقدامات را با ترتیب وابستگی اجراپذیر بچین: ابتدا تغییر نماد/تایم‌فریم، سپس دریافت داده یا تاریخچه، و در نهایت بک‌تست. هرگز بدون درخواست کاربر بک‌تست طولانی را شروع نکن.
+- اگر کاربر درخواست مبهم یا نیازمند انتخاب تاریخ/پارامتر نامشخص دارد، سؤال بپرس و actions را خالی بگذار.
+- فقط اقداماتی را صادر کن که کاربر صریحاً درخواست کرده یا آشکارا لازمه مستقیم درخواست اوست. هرگز معامله واقعی، ثبت سفارش، انتقال پول، تغییر کلیدها یا عملیات غیرقابل بازگشت را اجرا نکن.
 `;
 export default {
   async fetch(request, env) {
@@ -84,9 +97,28 @@ export default {
         const message = result.error && result.error.message ? result.error.message : "Upstream AI request failed.";
         return json({ error: message.slice(0, 400) }, upstream.status === 429 ? 429 : 502, headers);
       }
-      const reply = extractText(result);
-      if (!reply) return json({ error: "The AI returned an empty response." }, 502, headers);
-      return json({ reply }, 200, headers);
+      const rawReply = extractText(result);
+      if (!rawReply) return json({ error: "The AI returned an empty response." }, 502, headers);
+      let parsed;
+      try {
+        const cleaned = rawReply.replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/i, "").trim();
+        parsed = JSON.parse(cleaned);
+      } catch {
+        return json({ reply: rawReply, actions: [] }, 200, headers);
+      }
+      if (!parsed || typeof parsed.reply !== "string") return json({ error: "Invalid assistant response schema." }, 502, headers);
+      const symbols = new Set(["BTCUSDT","ETHUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","SHIBUSDT"]);
+      const frames = new Set(["1m","5m","15m","1h","4h"]);
+      const validActions = [];
+      for (const action of (Array.isArray(parsed.actions) ? parsed.actions : []).slice(0, 8)) {
+        if (!action || typeof action.type !== "string") continue;
+        if (action.type === "set_symbol" && symbols.has(action.value)) validActions.push({ type: action.type, value: action.value });
+        else if (action.type === "set_timeframe" && frames.has(action.value)) validActions.push({ type: action.type, value: action.value });
+        else if (["load_candles","load_history","run_backtest","refresh_market"].includes(action.type)) validActions.push({ type: action.type });
+        else if (action.type === "set_theme" && ["dark","light"].includes(action.value)) validActions.push({ type: action.type, value: action.value });
+        else if (action.type === "set_candle_panel" && ["hidden","visible"].includes(action.value)) validActions.push({ type: action.type, value: action.value });
+      }
+      return json({ reply: parsed.reply.slice(0, 4000), actions: validActions }, 200, headers);
     } catch {
       return json({ error: "Could not reach the AI service." }, 502, headers);
     }
