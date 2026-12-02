@@ -123,29 +123,46 @@ async function fetchFromHosts(path){let last;for(let i=0;i<REST_HOSTS.length;i++
 async function loadCrypto(){try{const symbols=assets.map(a=>a[0]);const path='/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(symbols));const data=await fetchFromHosts(path);if(!Array.isArray(data)||!data.length)throw Error('پاسخ خالی یا نامعتبر');const now=Date.now();data.forEach(x=>{prices[x.symbol]=Number(x.lastPrice);changes[x.symbol]=Number(x.priceChangePercent);restUpdated[x.symbol]=now});renderCrypto();restOk=true;status('restStatus','متصل · '+timeShort(now),true);$('cryptoState').textContent=wsConnected?'WebSocket متصل':'REST دریافت شد';updateOverallState();return true}catch(e){restOk=false;status('restStatus','ناموفق · '+e.message,false);$('cryptoState').textContent='خطای دریافت REST';updateOverallState();return false}}
 function analyzeICTStructure(){
  const a=analysisCandles.filter(x=>x.closed).slice().sort((x,y)=>x.t-y.t);
- const state=$('ictState');if(a.length<8){state.textContent='داده کافی نیست';$('ictBias').textContent='نامشخص';$('ictEvent').textContent='—';$('ictHigh').textContent='—';$('ictLow').textContent='—';return}
- const highs=[],lows=[];
- for(let i=2;i<a.length-2;i++){
-  const h=a[i].h,l=a[i].l;
-  if(h>a[i-1].h&&h>a[i-2].h&&h>=a[i+1].h&&h>=a[i+2].h)highs.push({i,t:a[i].t,p:h,broken:false});
-  if(l<a[i-1].l&&l<a[i-2].l&&l<=a[i+1].l&&l<=a[i+2].l)lows.push({i,t:a[i].t,p:l,broken:false});
+ const state=$('ictState');
+ if(a.length<8){state.textContent='داده کافی نیست';$('ictBias').textContent='نامشخص';$('ictEvent').textContent='—';$('ictHigh').textContent='—';$('ictLow').textContent='—';$('ictDetail').textContent='برای تحلیل ساختار حداقل ۸ کندل بسته‌شده لازم است.';return}
+ const highs=[],lows=[],events=[];
+ let activeHigh=null,activeLow=null,bias='خنثی';
+ const fmtPrice=p=>fmt(p,a[a.length-1].c<1?8:2);
+ for(let i=0;i<a.length;i++){
+  const p=i-2;
+  if(p>=2&&p+2<a.length){
+   const q=a[p];
+   if(q.h>a[p-1].h&&q.h>a[p-2].h&&q.h>=a[p+1].h&&q.h>=a[p+2].h){const swing={i:p,t:q.t,p:q.h,broken:false};highs.push(swing);activeHigh=swing}
+   if(q.l<a[p-1].l&&q.l<a[p-2].l&&q.l<=a[p+1].l&&q.l<=a[p+2].l){const swing={i:p,t:q.t,p:q.l,broken:false};lows.push(swing);activeLow=swing}
+  }
+  const h1=highs[highs.length-1],h0=highs[highs.length-2],l1=lows[lows.length-1],l0=lows[lows.length-2];
+  if(h1&&h0&&l1&&l0){
+   if(h1.p>h0.p&&l1.p>l0.p)bias='صعودی';
+   else if(h1.p<h0.p&&l1.p<l0.p)bias='نزولی';
+  }
+  const bar=a[i],prev=a[i-1];
+  if(!prev)continue;
+  if(activeHigh&&!activeHigh.broken&&bar.c>activeHigh.p&&prev.c<=activeHigh.p){
+   const priorBias=bias;
+   const kind=priorBias==='نزولی'?'CHoCH صعودی':priorBias==='صعودی'?'BOS صعودی':'شکست صعودی اولیه';
+   activeHigh.broken=true;bias='صعودی';
+   events.push({kind,t:bar.t,level:activeHigh.p,dir:'bull'});
+  }
+  if(activeLow&&!activeLow.broken&&bar.c<activeLow.p&&prev.c>=activeLow.p){
+   const priorBias=bias;
+   const kind=priorBias==='صعودی'?'CHoCH نزولی':priorBias==='نزولی'?'BOS نزولی':'شکست نزولی اولیه';
+   activeLow.broken=true;bias='نزولی';
+   events.push({kind,t:bar.t,level:activeLow.p,dir:'bear'});
+  }
  }
- const lastH=highs[highs.length-1],prevH=highs[highs.length-2],lastL=lows[lows.length-1],prevL=lows[lows.length-2];
- let bias='خنثی';
- if(lastH&&prevH&&lastL&&prevL){if(lastH.p>prevH.p&&lastL.p>prevL.p)bias='صعودی';else if(lastH.p<prevH.p&&lastL.p<prevL.p)bias='نزولی'}
- let event='بدون شکست تأییدشده',eventAt=null,level=null,eventDir=null;
- for(let i=4;i<a.length;i++){
-  const candle=a[i],eligibleH=highs.filter(p=>p.i<=i-2&&!p.broken).slice(-1)[0],eligibleL=lows.filter(p=>p.i<=i-2&&!p.broken).slice(-1)[0];
-  if(eligibleH&&candle.c>eligibleH.p&&a[i-1].c<=eligibleH.p){eventDir='bull';level=eligibleH.p;eventAt=candle.t;eligibleH.broken=true;event=(bias==='نزولی'?'CHoCH صعودی':'BOS صعودی');bias='صعودی'}
-  if(eligibleL&&candle.c<eligibleL.p&&a[i-1].c>=eligibleL.p){eventDir='bear';level=eligibleL.p;eventAt=candle.t;eligibleL.broken=true;event=(bias==='صعودی'?'CHoCH نزولی':'BOS نزولی');bias='نزولی'}
- }
- $('ictBias').textContent=bias==='صعودی'?'صعودی':bias==='نزولی'?'نزولی':'خنثی';
- $('ictEvent').textContent=event;
- $('ictHigh').textContent=lastH?fmt(lastH.p, a[a.length-1].c<1?8:2):'—';
- $('ictLow').textContent=lastL?fmt(lastL.p, a[a.length-1].c<1?8:2):'—';
- state.textContent=a.length+' کندل بسته‌شده · '+highs.length+' سقف و '+lows.length+' کف تأییدشده';
- const when=eventAt?new Date(eventAt).toISOString().replace('T',' ').slice(0,16)+' UTC':'—';
- $('ictDetail').textContent='نماد '+$('cSymbol').value+' · تایم‌فریم '+$('cInterval').value+' · آخرین رویداد: '+when+(level!==null?' · سطح شکست: '+fmt(level,a[a.length-1].c<1?8:2):'')+' · روش: Swing دوطرفه 2/2 و تأیید با بسته‌شدن کندل. ساختار اولیه از توالی HH/HL یا LH/LL برآورد می‌شود؛ برای استفاده معاملاتی نیازمند بک‌تست و بازبینی است.';
+ const lastH=highs[highs.length-1],lastL=lows[lows.length-1],lastEvent=events[events.length-1];
+ $('ictBias').textContent=bias;
+ $('ictEvent').textContent=lastEvent?lastEvent.kind:'بدون شکست تأییدشده';
+ $('ictHigh').textContent=lastH?fmtPrice(lastH.p):'—';
+ $('ictLow').textContent=lastL?fmtPrice(lastL.p):'—';
+ state.textContent=a.length+' کندل بسته‌شده · '+highs.length+' سقف و '+lows.length+' کف تأییدشده · '+events.length+' شکست';
+ const eventText=events.slice(-4).reverse().map(e=>e.kind+' ('+new Date(e.t).toISOString().slice(0,16).replace('T',' ')+' UTC، سطح '+fmtPrice(e.level)+')').join(' | ');
+ $('ictDetail').textContent='نماد '+$('cSymbol').value+' · تایم‌فریم '+$('cInterval').value+' · '+(lastEvent?'آخرین رویداد: '+new Date(lastEvent.t).toISOString().slice(0,16).replace('T',' ')+' UTC · سطح '+fmtPrice(lastEvent.level):'هنوز شکست ساختاری ثبت نشده')+' · رویدادهای اخیر: '+(eventText||'—')+' · الگوریتم: پیوت 2/2، فقط شکست با بسته‌شدن کندل و هر سطح فقط یک‌بار شمرده می‌شود. این تشخیص ساختار اولیه است و هنوز فیلتر نقدینگی/Displacement ندارد.';
 }
 function setAnalysisCandles(rows){
  analysisCandles=rows.map(k=>({t:Number(k[0]),o:Number(k[1]),h:Number(k[2]),l:Number(k[3]),c:Number(k[4]),v:Number(k[5]),closed:Number(k[6])<Date.now()||Number(k[6])===0}));
