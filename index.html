@@ -630,7 +630,7 @@ async function askAI(q){const url=endpoint();if(!url){const actions=localControl
    {role:'assistant',content:String(initialReply||'فرمان‌ها آماده اجرا شدند.').slice(0,1200)},
    {role:'user',content:'فرمان‌های درخواستی اجرا شدند. اکنون گزارش اجرا و وضعیت جدید داشبورد را بررسی کن. فقط نتیجه واقعی، موارد موفق، ناموفق و محدودیت‌ها را به فارسی جمع‌بندی کن. اگر شواهد کافی نیست، آن را نامشخص اعلام کن. هیچ اقدام جدیدی صادر نکن.\nگزارش اجرا: '+JSON.stringify(summary).slice(0,5000)}
   ]);
-  const payload={messages,context:execution.after,allowedActions:[]};
+  const payload={messages,context:execution.after,allowedActions:[],reviewOnly:true};
   const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const data=await res.json().catch(()=>({}));
   if(!res.ok||!data.reply)throw new Error(data.error||('HTTP '+res.status));
