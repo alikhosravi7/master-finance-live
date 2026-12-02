@@ -124,7 +124,7 @@ async function loadCrypto(){try{const symbols=assets.map(a=>a[0]);const path='/a
 function analyzeICTStructure(){
  const a=analysisCandles.filter(x=>x.closed).slice().sort((x,y)=>x.t-y.t);
  const state=$('ictState');
- if(a.length<8){state.textContent='داده کافی نیست';$('ictBias').textContent='نامشخص';$('ictEvent').textContent='—';$('ictHigh').textContent='—';$('ictLow').textContent='—';$('ictDetail').textContent='برای تحلیل ساختار حداقل ۸ کندل بسته‌شده لازم است.';return}
+ if(a.length<8){state.textContent='داده کافی نیست';$('ictBias').textContent='نامشخص';$('ictEvent').textContent='—';$('ictHigh').textContent='—';$('ictLow').textContent='—';$('ictEqh').textContent='—';$('ictEql').textContent='—';$('ictSweep').textContent='—';$('ictDetail').textContent='برای تحلیل ساختار حداقل ۸ کندل بسته‌شده لازم است.';return}
  const highs=[],lows=[],events=[];
  let activeHigh=null,activeLow=null,bias='خنثی';
  const fmtPrice=p=>fmt(p,a[a.length-1].c<1?8:2);
@@ -213,7 +213,7 @@ function analyzeICTStructure(){
  $('ictLow').textContent=lastL?fmtPrice(lastL.p):'—';
  state.textContent=a.length+' کندل بسته‌شده · '+highs.length+' سقف و '+lows.length+' کف تأییدشده · '+events.length+' شکست';
  const eventText=events.slice(-4).reverse().map(e=>e.kind+' ('+new Date(e.t).toISOString().slice(0,16).replace('T',' ')+' UTC، سطح '+fmtPrice(e.level)+')').join(' | ');
- $('ictDetail').textContent='نماد '+$('cSymbol').value+' · تایم‌فریم '+$('cInterval').value+' · '+(lastEvent?'آخرین رویداد: '+new Date(lastEvent.t).toISOString().slice(0,16).replace('T',' ')+' UTC · سطح '+fmtPrice(lastEvent.level):'هنوز شکست ساختاری ثبت نشده')+' · رویدادهای اخیر: '+(eventText||'—')+' · Displacement: بدنه حداقل 1.5 برابر میانگین 10 کندل قبل و حداقل 65٪ دامنه کندل؛ FVG: شکاف سه‌کندلی کلاسیک، وضعیت پرشدن فقط با عبور کامل از محدوده سنجیده می‌شود. این‌ها فیلترهای اولیه‌اند و هنوز با بک‌تست اعتبارسنجی نشده‌اند.';
+ $('ictDetail').textContent='نماد '+$('cSymbol').value+' · تایم‌فریم '+$('cInterval').value+' · '+(lastEvent?'آخرین رویداد: '+new Date(lastEvent.t).toISOString().slice(0,16).replace('T',' ')+' UTC · سطح '+fmtPrice(lastEvent.level):'هنوز شکست ساختاری ثبت نشده')+' · رویدادهای اخیر: '+(eventText||'—')+' · Displacement: بدنه حداقل 1.5 برابر میانگین 10 کندل قبل و حداقل 65٪ دامنه کندل؛ FVG: شکاف سه‌کندلی کلاسیک، وضعیت پرشدن فقط با عبور کامل از محدوده سنجیده می‌شود. نقدینگی: EQH/EQL با تلورانس max(0.05٪ قیمت، 0.1×ATR14) و حداکثر 12 پیوت اخیر؛ Sweep فقط با عبور wick از سطح و بسته‌شدن دوباره داخل آن در 100 کندل اخیر ثبت می‌شود. این‌ها فیلترهای اولیه‌اند و هنوز با بک‌تست اعتبارسنجی نشده‌اند.';
 }
 function setAnalysisCandles(rows){
  analysisCandles=rows.map(k=>({t:Number(k[0]),o:Number(k[1]),h:Number(k[2]),l:Number(k[3]),c:Number(k[4]),v:Number(k[5]),closed:Number(k[6])<Date.now()||Number(k[6])===0}));
