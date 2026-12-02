@@ -1,0 +1,7 @@
+name = "master-finance-ai"
+main = "worker.js"
+compatibility_date = "2026-11-15"
+
+[vars]
+OPENAI_MODEL = "gpt-6.2-sol"
+ALLOWED_ORIGIN = "https://alikhosravi7.github.io"
