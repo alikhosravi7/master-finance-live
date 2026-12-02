@@ -495,7 +495,7 @@ const historyToday=new Date(),historyStartDate=new Date(historyToday.getTime()-3
  function setStatus(){const online=!!endpoint();status.textContent=online?'اتصال هوش مصنوعی تنظیم شده':'راهنمای داخلی فعال · اتصال آنلاین تنظیم نشده';status.classList.toggle('online',online)}
  function addMessage(role,text,save=true){const el=document.createElement('div');el.className='mf-ai-msg '+role;el.textContent=text;messagesEl.appendChild(el);messagesEl.scrollTop=messagesEl.scrollHeight;if(save&&(role==='user'||role==='assistant')){history.push({role,content:text});history=history.slice(-16);try{sessionStorage.setItem(HISTORY_KEY,JSON.stringify(history))}catch(e){}}}
  function dashboardContext(){
-  const val=id=>{const el=$(id);return el?String(el.textContent||el.value||'').trim().slice(0,500):'ناموجود'};
+  const val=id=>{const el=$(id);if(!el)return 'ناموجود';const raw=('value' in el&&el.value!==undefined&&el.value!=='')?el.value:el.textContent;return String(raw||'').trim().slice(0,500)};
   const num=id=>{const el=$(id);if(!el)return null;const n=Number(el.value);return Number.isFinite(n)?n:null};
   const closed=typeof analysisCandles!=='undefined'&&Array.isArray(analysisCandles)?analysisCandles.filter(x=>x.closed).slice().sort((a,b)=>a.t-b.t):[];
   const last=closed.length?closed[closed.length-1]:null,first=closed.length?closed[0]:null;
