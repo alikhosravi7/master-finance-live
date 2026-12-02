@@ -11,7 +11,24 @@
 - کلید API از OpenAI Platform و اعتبار/پرداخت فعال API
 - Node.js و npm برای استقرار با Wrangler (یا ساخت Worker از طریق داشبورد Cloudflare)
 
-## استقرار با Wrangler
+## روش ساده استقرار از داشبورد Cloudflare
+برای شروع نیازی به نصب Node.js نیست:
+
+1. وارد داشبورد Cloudflare شو.
+2. از بخش **Workers & Pages** گزینه ساخت Worker را انتخاب کن.
+3. یک Worker با نام `master-finance-ai` بساز.
+4. گزینه ویرایش کد را باز کن و محتوای کامل فایل `worker.js` همین پوشه را جایگزین کد نمونه کن.
+5. Deploy را بزن.
+6. وارد Settings → Variables and Secrets شو.
+7. این دو متغیر معمولی را اضافه کن:
+   - `OPENAI_MODEL` = `gpt-6.2-sol`
+   - `ALLOWED_ORIGIN` = `https://alikhosravi7.github.io`
+8. یک Secret با نام `OPENAI_API_KEY` بساز و کلید API را مستقیماً در فیلد Secret وارد کن.
+9. پس از ذخیره Secret، Worker را مجدداً Deploy کن.
+
+کلید API را در فایل، GitHub، پیام چت یا کد سایت قرار نده. این کلید باید فقط در بخش Secretهای Cloudflare باشد.
+
+## استقرار جایگزین با Wrangler
 از پوشه `ai` در ترمینال اجرا کن:
 
 ```bash
@@ -20,8 +37,6 @@ wrangler login
 wrangler secret put OPENAI_API_KEY
 wrangler deploy
 ```
-
-هنگام درخواست، کلید API را در ترمینال وارد کن؛ آن را در فایل، GitHub، پیام چت یا کد سایت قرار نده.
 
 پس از Deploy، Cloudflare یک آدرس شبیه `https://master-finance-ai.<account>.workers.dev` می‌دهد. آدرس کامل endpoint برابر است با:
 
