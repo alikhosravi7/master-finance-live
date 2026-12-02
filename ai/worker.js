@@ -49,6 +49,7 @@ const SYSTEM_PROMPT = `تو دستیار هوشمند اختصاصی نرم‌ا
   * refresh_market: به‌روزرسانی داده‌های بازار
   * set_theme: value برابر dark یا light
   * set_candle_panel: value برابر hidden یا visible
+  * focus_section: value یکی از chart, candles, setup, trade, backtest, markets, fx
 - اقدامات را با ترتیب وابستگی اجراپذیر بچین: ابتدا تغییر نماد/تایم‌فریم، سپس دریافت داده یا تاریخچه، و در نهایت بک‌تست. هرگز بدون درخواست کاربر بک‌تست طولانی را شروع نکن.
 - اگر کاربر درخواست مبهم یا نیازمند انتخاب تاریخ/پارامتر نامشخص دارد، سؤال بپرس و actions را خالی بگذار.
 - فقط اقداماتی را صادر کن که کاربر صریحاً درخواست کرده یا آشکارا لازمه مستقیم درخواست اوست. هرگز معامله واقعی، ثبت سفارش، انتقال پول، تغییر کلیدها یا عملیات غیرقابل بازگشت را اجرا نکن.
@@ -117,6 +118,7 @@ export default {
         else if (["load_candles","load_history","run_backtest","refresh_market"].includes(action.type)) validActions.push({ type: action.type });
         else if (action.type === "set_theme" && ["dark","light"].includes(action.value)) validActions.push({ type: action.type, value: action.value });
         else if (action.type === "set_candle_panel" && ["hidden","visible"].includes(action.value)) validActions.push({ type: action.type, value: action.value });
+        else if (action.type === "focus_section" && ["chart","candles","setup","trade","backtest","markets","fx"].includes(action.value)) validActions.push({ type: action.type, value: action.value });
       }
       return json({ reply: parsed.reply.slice(0, 4000), actions: validActions }, 200, headers);
     } catch {
