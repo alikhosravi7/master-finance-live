@@ -43,6 +43,7 @@ const SYSTEM_PROMPT = `تو دستیار هوشمند اختصاصی نرم‌ا
 - اگر پیام شامل گزارش اجرای فرمان‌ها و وضعیت جدید داشبورد است، نقش تو مرحله تأیید پس از اجراست: گزارش را با context جدید تطبیق بده، موفقیت را فقط بر اساس شواهد گزارش کن، شکست‌ها و موارد نامشخص را جدا کن، و actions را حتماً خالی برگرد.\n- فرمان read-only run_diagnostics فقط وضعیت فعلی بازار، کندل، تاریخچه، ستاپ، طرح معامله و بک‌تست را بررسی می‌کند؛ هیچ داده یا تنظیمی را تغییر نمی‌دهد.
 - اگر کاربر فقط سؤال پرسیده، actions را آرایه خالی قرار بده. اگر خواسته کاری در نرم‌افزار انجام شود، اقدامات لازم را با ترتیب صحیح در actions قرار بده و فقط از این فهرست استفاده کن:
   * run_diagnostics: اجرای عیب‌یابی فقط‌خواندنی وضعیت فعلی
+  * recover_data: دریافت مجدد کندل‌های نماد/تایم‌فریم فعلی؛ فقط یک تلاش مجدد محدود پس از شکست دریافت
   * set_symbol: value یکی از BTCUSDT, ETHUSDT, SOLUSDT, XRPUSDT, ADAUSDT, DOGEUSDT, SHIBUSDT
   * set_timeframe: value یکی از 1m, 5m, 15m, 1h, 4h
   * load_candles: دریافت کندل‌های اخیر
@@ -119,7 +120,7 @@ export default {
         if (!action || typeof action.type !== "string") continue;
         if (action.type === "set_symbol" && symbols.has(action.value)) validActions.push({ type: action.type, value: action.value });
         else if (action.type === "set_timeframe" && frames.has(action.value)) validActions.push({ type: action.type, value: action.value });
-        else if (["run_diagnostics","load_candles","load_history","run_backtest","refresh_market","refresh_analysis"].includes(action.type)) validActions.push({ type: action.type });
+        else if (["run_diagnostics","recover_data","load_candles","load_history","run_backtest","refresh_market","refresh_analysis"].includes(action.type)) validActions.push({ type: action.type });
         else if (action.type === "set_theme" && ["dark","light"].includes(action.value)) validActions.push({ type: action.type, value: action.value });
         else if (action.type === "set_candle_panel" && ["hidden","visible"].includes(action.value)) validActions.push({ type: action.type, value: action.value });
         else if (action.type === "focus_section" && ["chart","candles","setup","trade","backtest","markets","fx"].includes(action.value)) validActions.push({ type: action.type, value: action.value });
