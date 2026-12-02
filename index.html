@@ -749,7 +749,7 @@ async function askAI(q){const url=endpoint();if(!url){const actions=localControl
  }};
  async function askAIReview(question,initialReply,execution){
   const url=endpoint();if(!url)return null;
-  const summary={requested:execution.requested,completed:execution.completed,failed:execution.failed,recovery:execution.recovery,diagnostics:execution.diagnostics,marketChecks:execution.marketChecks,selection:execution.after.selection,candles:execution.after.candles,setup:execution.after.setup,trade:execution.after.trade,backtest:execution.after.backtest};
+  const summary={requested:execution.requested,completed:execution.completed,failed:execution.failed,recovery:execution.recovery,diagnostics:execution.diagnostics,health:execution.health,marketChecks:execution.marketChecks,selection:execution.after.selection,candles:execution.after.candles,setup:execution.after.setup,trade:execution.after.trade,backtest:execution.after.backtest};
   const messages=history.slice(-10).concat([
    {role:'assistant',content:String(initialReply||'فرمان‌ها آماده اجرا شدند.').slice(0,1200)},
    {role:'user',content:'فرمان‌های درخواستی اجرا شدند. اکنون گزارش اجرا و وضعیت جدید داشبورد را بررسی کن. فقط نتیجه واقعی، موارد موفق، ناموفق و محدودیت‌ها را به فارسی جمع‌بندی کن. اگر شواهد کافی نیست، آن را نامشخص اعلام کن. هیچ اقدام جدیدی صادر نکن.\nگزارش اجرا: '+JSON.stringify(summary).slice(0,5000)}
