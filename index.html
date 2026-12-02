@@ -98,6 +98,48 @@ body.dark .mf-ai-quick button{background:#17243a;color:#c5c0ff;border-color:#3a4
 @media(max-width:600px){.wrap{padding:9px 9px 26px}.head{border-radius:15px;padding:15px}.brand{font-size:13px}h1{font-size:18px}.card{border-radius:14px;padding:13px}.cardhead{align-items:flex-start}.quote strong{font-size:18px}.mf-ai-fab{padding:12px 15px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* GLASS RELIEF ICON SYSTEM — translucent 3D iconography */
+.cardhead b{display:inline-flex;align-items:center;gap:10px;min-height:34px}
+.cardhead b:before{content:"";flex:0 0 34px;width:34px;height:34px;display:inline-grid;place-items:center;border-radius:11px;
+ background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(174,190,224,.34));
+ border:1px solid rgba(255,255,255,.78);
+ box-shadow:inset 1px 1px 2px rgba(255,255,255,.95),inset -2px -3px 7px rgba(77,91,150,.13),0 5px 12px rgba(46,62,108,.14);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ color:#5b58d8;font:700 18px/1 Tahoma; text-shadow:0 2px 5px rgba(80,90,180,.2)}
+#marketModule .cardhead b:before{content:"◈";background:linear-gradient(145deg,#e8fbffcc,#8bdcf0aa);color:#008eaa}
+#fxModule .cardhead b:before{content:"◉";background:linear-gradient(145deg,#fff1d8dd,#f3c77899);color:#b87921}
+#systemMonitor .cardhead b:before{content:"◌";background:linear-gradient(145deg,#e1fff5dd,#79e5c199);color:#078e70}
+#jarvisCommandCenter>.cardhead b:before{content:"⌘";background:linear-gradient(145deg,#eeeaffdd,#a99affaa);color:#6552d6}
+#jarvisTaskManager .cardhead b:before{content:"▦";background:linear-gradient(145deg,#e6f4ffdd,#86c6f2aa);color:#287cb7}
+#jarvisActivityLog .cardhead b:before{content:"≋";background:linear-gradient(145deg,#fff0f4dd,#f3a4b9aa);color:#c14e76}
+#candleModule .cardhead b:before{content:"▥";background:linear-gradient(145deg,#e4faffdd,#7ed5e8aa);color:#078eaa}
+#setupModule .cardhead b:before{content:"⌖";background:linear-gradient(145deg,#e8fff3dd,#85dfb3aa);color:#078c68}
+#tradeModule .cardhead b:before{content:"↗";background:linear-gradient(145deg,#fff2e1dd,#f5bd7caa);color:#bb7626}
+#backtestModule .cardhead b:before{content:"◷";background:linear-gradient(145deg,#f0eaffdd,#b6a0f4aa);color:#7254c9}
+body.dark .cardhead b:before{background:linear-gradient(145deg,rgba(91,113,151,.56),rgba(31,48,75,.78));border-color:rgba(193,215,255,.2);box-shadow:inset 1px 1px 2px rgba(255,255,255,.16),inset -2px -3px 7px rgba(0,0,0,.28),0 6px 15px rgba(0,0,0,.3);color:#c5c1ff}
+body.dark #marketModule .cardhead b:before{background:linear-gradient(145deg,#15536a,#123349);color:#62e5f7}
+body.dark #fxModule .cardhead b:before{background:linear-gradient(145deg,#624a2b,#342b24);color:#ffd18b}
+body.dark #systemMonitor .cardhead b:before{background:linear-gradient(145deg,#145846,#12382f);color:#72f0c5}
+body.dark #jarvisCommandCenter>.cardhead b:before{background:linear-gradient(145deg,#42376f,#292447);color:#c4b8ff}
+body.dark #jarvisTaskManager .cardhead b:before{background:linear-gradient(145deg,#194e70,#18344b);color:#8ed8ff}
+body.dark #jarvisActivityLog .cardhead b:before{background:linear-gradient(145deg,#69364b,#3e2638);color:#ffb5ca}
+body.dark #candleModule .cardhead b:before{background:linear-gradient(145deg,#15546a,#153747);color:#72e8f7}
+body.dark #setupModule .cardhead b:before{background:linear-gradient(145deg,#145a43,#12382f);color:#80efbc}
+body.dark #tradeModule .cardhead b:before{background:linear-gradient(145deg,#654326,#3e2e22);color:#ffd09a}
+body.dark #backtestModule .cardhead b:before{background:linear-gradient(145deg,#49376e,#2e2747);color:#cbbaff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;box-shadow:inset 0 1px rgba(255,255,255,.8),0 3px 8px rgba(31,47,83,.07)}
+.btn:before{content:"";width:17px;height:17px;display:inline-grid;place-items:center;border-radius:6px;background:linear-gradient(145deg,#ffffff,#dfe7fb);box-shadow:inset 1px 1px 2px #fff,0 2px 4px rgba(46,62,108,.14);font:700 11px/1 Tahoma;color:#6257d9}
+#themeToggle:before{content:"◐"}#mfHealthRefresh:before{content:"✚"}#mfErrorManage:before,#mfCommandManage:before{content:"⛨"}
+#mfCommandRefresh:before{content:"⌘"}#mfTaskRunNext:before{content:"▶"}#mfTaskClearDone:before,#mfLogClear:before{content:"×"}
+#candlePanelToggle:before{content:"▤"}#loadCandles:before,#loadHistory:before{content:"↓"}
+#runBacktest:before{content:"◷"}#refresh:before{content:"↻"}
+body.dark .btn{box-shadow:inset 0 1px rgba(255,255,255,.1),0 4px 10px rgba(0,0,0,.22)}
+body.dark .btn:before{background:linear-gradient(145deg,#334765,#1a2940);box-shadow:inset 1px 1px 2px rgba(255,255,255,.15),0 2px 5px rgba(0,0,0,.3);color:#c6c1ff}
+.mf-ai-fab{display:inline-flex;align-items:center;gap:9px}
+.mf-ai-fab:before{content:"✦";width:27px;height:27px;display:inline-grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,rgba(255,255,255,.45),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.45);box-shadow:inset 1px 1px 3px rgba(255,255,255,.65),0 3px 8px rgba(0,0,0,.15);font-size:17px}
+@media(max-width:600px){.cardhead b:before{width:30px;height:30px;flex-basis:30px;border-radius:10px}.btn:before{width:15px;height:15px}}
+
 </style></head>
 <body><main class="wrap">
 <header class="head"><div><div class="brand">◆ MASTER FINANCE <small>MARKET DATA ENGINE · V1.3 LIVE</small></div><h1>مرکز داده و پایش بازار</h1><div class="sub">قیمت آنلاین کریپتو · WebSocket زنده · کندل‌های چندتایم‌فریمی · بدون API Key</div></div><div><div class="status"><i class="led" id="allLed"></i><span id="overall">در حال بررسی اتصال...</span></div><div class="stamp" id="clock" style="margin-top:9px">—</div><button class="btn theme-toggle" id="themeToggle" type="button" aria-label="تغییر تم">☾ تم مشکی</button></div></header>
