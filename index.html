@@ -641,12 +641,13 @@ async function askAI(q){const url=endpoint();if(!url){const actions=localControl
  window.MFHealth={check:()=>collectSystemHealth(true),getHistory:()=>MF_HEALTH_HISTORY.slice(),getLatest:()=>MF_HEALTH_LAST};
  const MF_HEALTH_LABELS={crypto_rest:'Binance REST',crypto_websocket:'Binance WebSocket',candles:'داده کندل',ict_lcr:'موتور ICT / LCR',trade_plan:'طرح معامله',backtest:'بک‌تست',forex_reference:'نرخ مرجع فارکس',gold_feed:'داده طلا',oil_feed:'داده نفت'};
  const MF_HEALTH_STATUS={healthy:'سالم',degraded:'نیازمند توجه',down:'قطع / نامعتبر',not_configured:'پیکربندی نشده',unknown:'نامشخص'};
+ function monitorEscape(v){return String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
  function renderSystemMonitor(){
   const h=MF_HEALTH_LAST||collectSystemHealth(false);if(!h)return;
   $('mfHealthScore').textContent=String(h.score);
   $('mfHealthState').textContent=h.overall==='healthy'?'وضعیت کلی: پایدار':h.overall==='degraded'?'وضعیت کلی: نیازمند توجه':'وضعیت کلی: بحرانی';
   $('mfHealthMeta').textContent='آخرین بررسی: '+new Date(h.capturedAt).toLocaleString('fa-IR')+' · '+h.counts.healthy+' سالم / '+h.counts.degraded+' هشدار / '+h.counts.down+' قطع';
-  $('mfHealthModules').innerHTML=h.modules.map(m=>'<div class="mf-monitor-module"><b><i class="mf-monitor-dot '+m.status+'"></i>'+ (MF_HEALTH_LABELS[m.name]||m.name)+'</b><small>'+ (MF_HEALTH_STATUS[m.status]||m.status)+' · '+m.score+'/100</small><p>'+m.evidence+'</p><p>اقدام پیشنهادی: '+m.recommendation+'</p></div>').join('');
+  $('mfHealthModules').innerHTML=h.modules.map(m=>'<div class="mf-monitor-module"><b><i class="mf-monitor-dot '+m.status+'"></i>'+ (MF_HEALTH_LABELS[m.name]||m.name)+'</b><small>'+ (MF_HEALTH_STATUS[m.status]||m.status)+' · '+m.score+'/100</small><p>'+monitorEscape(m.evidence)+'</p><p>اقدام پیشنهادی: '+monitorEscape(m.recommendation)+'</p></div>').join('');
   const hist=MF_HEALTH_HISTORY.slice(-8).reverse();
   $('mfHealthHistory').innerHTML=hist.length?hist.map(e=>{const when=new Date(e.at).toLocaleTimeString('fa-IR');if(e.type==='check')return '<div>'+when+' · بررسی سلامت: '+e.score+'/100 · '+(e.overall==='healthy'?'پایدار':e.overall==='degraded'?'نیازمند توجه':'بحرانی')+' · '+(e.issueCount||0)+' مورد</div>';return '<div>'+when+' · '+(MF_HEALTH_LABELS[e.module]||e.module)+': '+(MF_HEALTH_STATUS[e.from]||e.from)+' ← '+(MF_HEALTH_STATUS[e.to]||e.to)+'</div>'}).join(''):'هنوز رویدادی ثبت نشده است.';
   const er=window.MF_LAST_ERROR_MANAGER;
