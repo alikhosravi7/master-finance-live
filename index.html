@@ -537,10 +537,127 @@ const historyToday=new Date(),historyStartDate=new Date(historyToday.getTime()-3
  function localAnswer(q){const s=q.toLowerCase();for(const item of knowledge)if(item.keys.some(k=>s.includes(k)))return item.answer;if(s.includes('وضعیت')||s.includes('الان')){const x=dashboardContext();return 'خلاصه وضعیت خوانده‌شده از داشبورد:\nنماد: '+x.selection.symbol+'\nتایم‌فریم: '+x.selection.timeframe+'\nوضعیت بازار: '+x.market.overall+'\nقیمت نماد منتخب: '+(x.market.selectedSymbolPrice===null?'ناموجود':x.market.selectedSymbolPrice)+' ('+x.market.selectedSymbolPriceSource+')\nتعداد کندل بسته‌شده: '+x.candles.count+'\nساختار بازار: '+x.structure.bias+' / '+x.structure.lastEvent+'\nوضعیت ستاپ: '+x.setup.state+' / '+x.setup.status+'\nامتیاز هم‌گرایی: '+x.setup.score+'\nطرح معامله: '+x.trade.state+'؛ R:R '+x.trade.rr+'\nبک‌تست: '+x.backtest.trades+' معامله؛ Win Rate '+x.backtest.winRate+'؛ PF '+x.backtest.profitFactor+'؛ Net R '+x.backtest.netR+'\nبرون‌نمونه: '+x.backtest.oos.trades+'؛ Walk-Forward: '+x.backtest.walkForward.trades+'\n\nاین اطلاعات از مقادیر فعلی قابل‌مشاهده صفحه و داده‌های کندل بارگذاری‌شده خوانده شده‌اند؛ مقدار ناموجود به معنی داده تأییدنشده یا اجرا‌نشده است.'}return 'راهنمای داخلی این موضوع را پوشش نمی‌دهد. برای پاسخ آزاد و تخصصی، آدرس Worker هوش مصنوعی را از «تنظیم اتصال» وارد کن. می‌توانی فعلاً درباره LCR، بک‌تست، Walk-Forward، تاریخچه کندل، ریسک، نمودار، فارکس، طلا و نفت سؤال کنی.'}
  function localControlIntent(q){const s=q.toLowerCase(),actions=[];const sym=s.match(/\b(btc|eth|sol|xrp|ada|doge|shib)(?:usdt)?\b/i);if(sym)actions.push({type:'set_symbol',value:sym[1].toUpperCase()+'USDT'});const tf=s.match(/(?:تایم\s*فریم|تایم‌فریم|timeframe|interval)?\s*(1m|5m|15m|1h|4h|1\s*دقیقه|5\s*دقیقه|15\s*دقیقه|1\s*ساعت|4\s*ساعت)/i);if(tf){const raw=tf[1].replace(/\s/g,'');const map={'1دقیقه':'1m','5دقیقه':'5m','15دقیقه':'15m','1ساعت':'1h','4ساعت':'4h'};actions.push({type:'set_timeframe',value:map[raw]||raw})}const sectionMap=[['chart',/(نمودار|چارت|chart)/i],['candles',/(کندل|تاریخچه کندل)/i],['setup',/(ستاپ|lcr|ساختار بازار)/i],['trade',/(مدیریت معامله|طرح معامله|حد ضرر|حد سود)/i],['backtest',/(بک.?تست|backtest)/i],['markets',/(بازار رمزارز|قیمت.?ها|بازارها)/i],['fx',/(فارکس|طلا|نرخ ارز)/i]];const focus=sectionMap.find(([k,re])=>re.test(s));if(focus&&/(برو|باز کن|نمایش|نشون بده|ببر|بخش)/i.test(s))actions.push({type:'focus_section',value:focus[0]});const wantsHistory=/تاریخچه.*(بارگذار|دریافت)|(بارگذار|دریافت).*تاریخچه|load history/i.test(s);const wantsCandles=/دریافت.*کندل|کندل.*دریافت|load candles/i.test(s);const wantsBacktest=/بک.?تست.*(اجرا|بزن|شروع)|(?:اجرا|بزن|شروع).*بک.?تست|run backtest/i.test(s);if(wantsHistory)actions.push({type:'load_history'});else if(wantsCandles)actions.push({type:'load_candles'});if(wantsBacktest)actions.push({type:'run_backtest'});if(/به.?روز.?رسانی.*بازار|رفرش.*بازار|refresh market/i.test(s))actions.push({type:'refresh_market'});if(/تحلیل.*(به.?روز|اجرا|مجدد|کن)|(?:به.?روز|اجرا|مجدد).*تحلیل|refresh analysis|reanaly[sz]e/i.test(s))actions.push({type:'refresh_analysis'});if(/تم.*مشکی|حالت.*تاریک|dark mode/i.test(s))actions.push({type:'set_theme',value:'dark'});if(/تم.*روشن|حالت.*روشن|light mode/i.test(s))actions.push({type:'set_theme',value:'light'});if(/(پنهان|مخفی).*کندل|کندل.*(پنهان|مخفی)/i.test(s))actions.push({type:'set_candle_panel',value:'hidden'});if(/(نمایش|باز).*کندل/i.test(s))actions.push({type:'set_candle_panel',value:'visible'});return actions}
 async function askAI(q){const url=endpoint();if(!url){const actions=localControlIntent(q);return {reply:actions.length?'درخواستت را به فرمان‌های مجاز نرم‌افزار تبدیل کردم. در حال اجرا هستم.':localAnswer(q),actions,local:true}}const payload={messages:history.slice(-12),context:dashboardContext(),allowedActions:['set_symbol','set_timeframe','load_candles','load_history','run_backtest','refresh_market','refresh_analysis','set_theme','set_candle_panel','focus_section']};const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});let data={};try{data=await res.json()}catch(e){}if(!res.ok)throw new Error(data.error||('HTTP '+res.status));if(!data.reply)throw new Error('پاسخ خالی از سرور');return {reply:String(data.reply),actions:Array.isArray(data.actions)?data.actions:[],local:false}}
- window.MFControl={getContext:dashboardContext,async execute(actions){const allowed=new Set(['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','SHIBUSDT']);const frames=new Set(['1m','5m','15m','1h','4h']);const done=[];let reloadCandles=false,historyLoaded=false,explicitLoad=false,refreshAnalysis=false;for(const a of (Array.isArray(actions)?actions:[]).slice(0,8)){if(!a||typeof a.type!=='string')continue;switch(a.type){case 'set_symbol':if(allowed.has(a.value)){$('cSymbol').value=a.value;reloadCandles=true;done.push('نماد '+a.value)}break;case 'set_timeframe':if(frames.has(a.value)){$('cInterval').value=a.value;reloadCandles=true;done.push('تایم‌فریم '+a.value)}break;case 'load_candles':explicitLoad=true;break;case 'load_history':if(typeof loadHistoricalCandles==='function'){await loadHistoricalCandles();const hs=$('historyStatus')?.textContent||'';historyLoaded=hs.startsWith('دریافت کامل:');if(historyLoaded)done.push('دریافت تاریخچه');else{done.push('تاریخچه دریافت نشد؛ بک‌تست اجرا نشد');return done}}break;case 'run_backtest':if(typeof runLcrBacktest==='function'){runLcrBacktest();done.push('اجرای بک‌تست')}break;case 'refresh_market':if(typeof refreshAll==='function'){await refreshAll();done.push('به‌روزرسانی بازار')}break;case 'refresh_analysis':refreshAnalysis=true;break;case 'set_theme':if(a.value==='dark'||a.value==='light'){applyTheme(a.value);done.push('تغییر تم')}break;case 'set_candle_panel':{const p=$('candlePanelContent'),b=$('candlePanelToggle');if(p&&b&&(a.value==='hidden'||a.value==='visible')){p.hidden=a.value==='hidden';b.textContent=p.hidden?'نمایش کندل‌ها':'پنهان کردن کندل‌ها';b.setAttribute('aria-expanded',String(!p.hidden));done.push('تغییر نمایش پنل کندل')}}break;case 'focus_section':{const sectionIds={chart:'tv_chart_container',candles:'candleModule',setup:'setupModule',trade:'tradeModule',backtest:'backtestModule',markets:'marketModule',fx:'fxModule'};const target=sectionIds[a.value]&&$(sectionIds[a.value]);if(target){target.scrollIntoView({behavior:'smooth',block:'start'});done.push('رفتن به بخش '+a.value)}}break;}}if(reloadCandles&&!historyLoaded){if(typeof loadCandles==='function')await loadCandles();if(typeof connectWS==='function')connectWS();done.push('بارگذاری داده نماد/تایم‌فریم جدید')}else if(explicitLoad&&!historyLoaded){if(typeof loadCandles==='function')await loadCandles();if(typeof connectWS==='function')connectWS();done.push('دریافت کندل‌ها')}if(refreshAnalysis&&typeof analyzeICTStructure==='function'){analyzeICTStructure();done.push('به‌روزرسانی تحلیل ساختار، ستاپ و طرح معامله')}return done}};
- async function executeAndReport(actions){if(!Array.isArray(actions)||!actions.length)return;try{const done=await window.MFControl.execute(actions);addMessage('system',done.length?'اقدام‌های انجام‌شده: '+done.join('، '):'هیچ اقدام معتبری اجرا نشد.',false)}catch(e){addMessage('system','اجرای فرمان با خطا متوقف شد: '+e.message,false)}}
+ window.MFControl={getContext:dashboardContext,async execute(actions){
+  const allowed=new Set(['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','SHIBUSDT']);
+  const frames=new Set(['1m','5m','15m','1h','4h']);
+  const report={requested:Array.isArray(actions)?actions.slice(0,8):[],completed:[],failed:[],before:dashboardContext(),after:null};
+  const add=(status,type,detail)=>report[status].push({type,detail});
+  let reloadCandles=false,historyLoaded=false,explicitLoad=false,refreshAnalysis=false,runBacktest=false,blocked=false;
+  for(const a of report.requested){
+   if(!a||typeof a.type!=='string')continue;
+   try{
+    switch(a.type){
+     case 'set_symbol':
+      if(allowed.has(a.value)){$('cSymbol').value=a.value;reloadCandles=true;add('completed',a.type,'نماد به '+a.value+' تغییر کرد')}
+      else add('failed',a.type,'نماد در فهرست مجاز نیست');
+      break;
+     case 'set_timeframe':
+      if(frames.has(a.value)){$('cInterval').value=a.value;reloadCandles=true;add('completed',a.type,'تایم‌فریم به '+a.value+' تغییر کرد')}
+      else add('failed',a.type,'تایم‌فریم مجاز نیست');
+      break;
+     case 'load_candles':explicitLoad=true;break;
+     case 'load_history':
+      if(typeof loadHistoricalCandles!=='function'){add('failed',a.type,'تابع دریافت تاریخچه موجود نیست');blocked=true;break}
+      await loadHistoricalCandles();
+      {const hs=$('historyStatus')?.textContent||'',count=Array.isArray(analysisCandles)?analysisCandles.filter(x=>x.closed).length:0;
+       historyLoaded=hs.startsWith('دریافت کامل:')&&count>0;
+       if(historyLoaded)add('completed',a.type,hs.slice(0,220));
+       else{add('failed',a.type,hs||'دریافت تاریخچه تأیید نشد');blocked=true}}
+      break;
+     case 'run_backtest':runBacktest=true;break;
+     case 'refresh_market':
+      if(typeof refreshAll==='function'){await refreshAll();add('completed',a.type,'درخواست به‌روزرسانی اجرا شد؛ وضعیت هر منبع در گزارش نهایی جداگانه بررسی می‌شود')}
+      else add('failed',a.type,'تابع به‌روزرسانی بازار موجود نیست');
+      break;
+     case 'refresh_analysis':refreshAnalysis=true;break;
+     case 'set_theme':
+      if(a.value==='dark'||a.value==='light'){applyTheme(a.value);add('completed',a.type,'تم '+a.value+' اعمال شد')}
+      else add('failed',a.type,'مقدار تم نامعتبر است');
+      break;
+     case 'set_candle_panel':
+      {const p=$('candlePanelContent'),b=$('candlePanelToggle');
+       if(p&&b&&(a.value==='hidden'||a.value==='visible')){p.hidden=a.value==='hidden';b.textContent=p.hidden?'نمایش کندل‌ها':'پنهان کردن کندل‌ها';b.setAttribute('aria-expanded',String(!p.hidden));add('completed',a.type,'وضعیت پنل کندل تغییر کرد')}
+       else add('failed',a.type,'پنل یا مقدار درخواستی معتبر نیست')}
+      break;
+     case 'focus_section':
+      {const sectionIds={chart:'tv_chart_container',candles:'candleModule',setup:'setupModule',trade:'tradeModule',backtest:'backtestModule',markets:'marketModule',fx:'fxModule'};
+       const target=sectionIds[a.value]&&$(sectionIds[a.value]);
+       if(target){target.scrollIntoView({behavior:'smooth',block:'start'});add('completed',a.type,'به بخش '+a.value+' منتقل شد')}
+       else add('failed',a.type,'بخش موردنظر پیدا نشد')}
+      break;
+     default:add('failed',a.type,'فرمان در فهرست مجاز رابط نیست');
+    }
+   }catch(e){add('failed',a.type,String(e&&e.message||e).slice(0,220));if(a.type==='load_history')blocked=true}
+  }
+  if(reloadCandles&&!historyLoaded&&!blocked){
+   try{
+    if(typeof loadCandles!=='function')throw Error('تابع دریافت کندل موجود نیست');
+    await loadCandles();
+    if(typeof connectWS==='function')connectWS();
+    const count=Array.isArray(analysisCandles)?analysisCandles.filter(x=>x.closed).length:0;
+    if(count>0)add('completed','load_selected_candles',count+' کندل بسته برای '+$('cSymbol').value+' / '+$('cInterval').value+' در حافظه تحلیل موجود است');
+    else{add('failed','load_selected_candles','پس از تغییر نماد/تایم‌فریم کندل بسته دریافت نشد');blocked=true}
+   }catch(e){add('failed','load_selected_candles',String(e&&e.message||e).slice(0,220));blocked=true}
+  }else if(explicitLoad&&!historyLoaded&&!blocked){
+   try{
+    await loadCandles();if(typeof connectWS==='function')connectWS();
+    const count=Array.isArray(analysisCandles)?analysisCandles.filter(x=>x.closed).length:0;
+    if(count>0)add('completed','load_candles',count+' کندل بسته دریافت شد');else{add('failed','load_candles','کندل بسته‌ای دریافت نشد');blocked=true}
+   }catch(e){add('failed','load_candles',String(e&&e.message||e).slice(0,220));blocked=true}
+  }
+  if(!blocked&&refreshAnalysis){
+   if(typeof analyzeICTStructure==='function'){analyzeICTStructure();add('completed','refresh_analysis','تحلیل ساختار، ستاپ و طرح معامله مجدداً محاسبه شد')}
+   else add('failed','refresh_analysis','موتور تحلیل در دسترس نیست');
+  }
+  if(!blocked&&runBacktest){
+   const count=Array.isArray(analysisCandles)?analysisCandles.filter(x=>x.closed).length:0;
+   if(count<100)add('failed','run_backtest','حداقل ۱۰۰ کندل بسته لازم است؛ اکنون '+count+' کندل موجود است');
+   else if(typeof runLcrBacktest!=='function')add('failed','run_backtest','موتور بک‌تست در دسترس نیست');
+   else{const before=$('btSummary')?.textContent||'';runLcrBacktest();const after=$('btSummary')?.textContent||'';
+    if(after&&after!==before&&after.startsWith('نماد '))add('completed','run_backtest','بک‌تست اجرا شد: '+after.slice(0,240));
+    else if(after.includes('حداقل ۱۰۰ کندل'))add('failed','run_backtest',after);
+    else add('completed','run_backtest','تابع بک‌تست اجرا شد؛ وضعیت خلاصه: '+after.slice(0,220));
+   }
+  }else if(blocked&&runBacktest)add('failed','run_backtest','به دلیل شکست دریافت داده، بک‌تست اجرا نشد');
+  report.after=dashboardContext();
+  report.marketChecks={crypto:report.after.market.crypto,rest:report.after.market.binanceRest,websocket:report.after.market.binanceWebSocket,forex:report.after.market.fx,gold:report.after.market.gold,oil:report.after.market.oil};
+  return report;
+ }};
+ async function askAIReview(question,initialReply,execution){
+  const url=endpoint();if(!url)return null;
+  const summary={requested:execution.requested,completed:execution.completed,failed:execution.failed,marketChecks:execution.marketChecks,selection:execution.after.selection,candles:execution.after.candles,setup:execution.after.setup,trade:execution.after.trade,backtest:execution.after.backtest};
+  const messages=history.slice(-10).concat([
+   {role:'assistant',content:String(initialReply||'فرمان‌ها آماده اجرا شدند.').slice(0,1200)},
+   {role:'user',content:'فرمان‌های درخواستی اجرا شدند. اکنون گزارش اجرا و وضعیت جدید داشبورد را بررسی کن. فقط نتیجه واقعی، موارد موفق، ناموفق و محدودیت‌ها را به فارسی جمع‌بندی کن. اگر شواهد کافی نیست، آن را نامشخص اعلام کن. هیچ اقدام جدیدی صادر نکن.\nگزارش اجرا: '+JSON.stringify(summary).slice(0,5000)}
+  ]);
+  const payload={messages,context:execution.after,allowedActions:[]};
+  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||!data.reply)throw new Error(data.error||('HTTP '+res.status));
+  return String(data.reply).slice(0,4000);
+ }
+ function localExecutionSummary(execution){
+  const lines=[];
+  execution.completed.forEach(x=>lines.push('✓ '+x.type+' — '+x.detail));
+  execution.failed.forEach(x=>lines.push('✕ '+x.type+' — '+x.detail));
+  const c=execution.after.candles;
+  lines.push('وضعیت نهایی: '+execution.after.selection.symbol+' / '+execution.after.selection.timeframe+' · '+c.count+' کندل بسته');
+  lines.push('ستاپ: '+execution.after.setup.state+' · '+execution.after.setup.status+' · امتیاز '+execution.after.setup.score);
+  lines.push('بک‌تست: '+execution.after.backtest.trades+' معامله · Net R '+execution.after.backtest.netR);
+  lines.push('بازار: رمزارز '+execution.marketChecks.crypto+'؛ فارکس '+execution.marketChecks.forex+'؛ طلا '+execution.marketChecks.gold+'؛ نفت '+execution.marketChecks.oil);
+  return lines.join('\n');
+ }
+ async function executeAndReport(question,result){
+  if(!Array.isArray(result.actions)||!result.actions.length)return result.reply;
+  const execution=await window.MFControl.execute(result.actions);
+  let finalReply;
+  try{finalReply=await askAIReview(question,result.reply,execution)}
+  catch(e){finalReply=null;addMessage('system','بازخوانی هوش مصنوعی پس از اجرا در دسترس نبود: '+String(e.message||e),false)}
+  addMessage('system','گزارش تأیید اجرای فرمان‌ها:\n'+localExecutionSummary(execution),false);
+  return finalReply||('گزارش اجرای فرمان‌ها:\n'+localExecutionSummary(execution));
+ }
  $('mfAiFab').addEventListener('click',()=>{panel.classList.add('open');fab.setAttribute('aria-expanded','true');input.focus()});$('mfAiClose').addEventListener('click',()=>{panel.classList.remove('open');fab.setAttribute('aria-expanded','false')});$('mfAiSettingsToggle').addEventListener('click',()=>{$('mfAiSettings').classList.toggle('open');endpointInput.value=endpoint()});$('mfAiSaveEndpoint').addEventListener('click',()=>{const v=endpointInput.value.trim();if(v&&!/^https:\/\//i.test(v)){addMessage('system','آدرس باید با https:// شروع شود.',false);return}try{if(v)localStorage.setItem(ENDPOINT_KEY,v.replace(/\/$/,''));else localStorage.removeItem(ENDPOINT_KEY)}catch(e){addMessage('system','ذخیره تنظیمات در این مرورگر ممکن نشد.',false)}setStatus();addMessage('system',v?'آدرس Worker ذخیره شد. اتصال در اولین پیام آزمایش می‌شود.':'اتصال آنلاین پاک شد؛ راهنمای داخلی فعال است.',false)});$('mfAiClearEndpoint').addEventListener('click',()=>{endpointInput.value='';try{localStorage.removeItem(ENDPOINT_KEY)}catch(e){}setStatus();addMessage('system','اتصال آنلاین پاک شد.',false)});
- async function submit(q){q=(q||input.value).trim();if(!q||send.disabled)return;input.value='';addMessage('user',q);send.disabled=true;send.textContent='...';try{const result=await askAI(q);addMessage('assistant',result.reply);await executeAndReport(result.actions);if(result.local&&endpoint())setStatus()}catch(e){addMessage('assistant',localAnswer(q));addMessage('system','اتصال هوش مصنوعی ناموفق بود: '+e.message+'\nپاسخ بالا از راهنمای داخلی ارائه شد.');}finally{send.disabled=false;send.textContent='ارسال';input.focus()}}
+ async function submit(q){q=(q||input.value).trim();if(!q||send.disabled)return;input.value='';addMessage('user',q);send.disabled=true;send.textContent='...';try{const result=await askAI(q);if(result.actions.length){const finalReply=await executeAndReport(q,result);addMessage('assistant',finalReply)}else addMessage('assistant',result.reply);if(result.local&&endpoint())setStatus()}catch(e){addMessage('assistant',localAnswer(q));addMessage('system','اتصال هوش مصنوعی ناموفق بود: '+e.message+'\nپاسخ بالا از راهنمای داخلی ارائه شد.');}finally{send.disabled=false;send.textContent='ارسال';input.focus()}}
  $('mfAiForm').addEventListener('submit',e=>{e.preventDefault();submit()});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});document.querySelectorAll('.mf-ai-quick button').forEach(b=>b.addEventListener('click',()=>submit(b.getAttribute('data-q'))));setStatus();
 })();
 </script>
