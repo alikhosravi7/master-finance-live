@@ -103,7 +103,7 @@ body.dark .foot{color:#777d99}
 </script>
 
 <article class="card span12"><div class="cardhead"><b>موتور کندل و داده خام برای تحلیل ICT</b><div class="controls"><select id="cSymbol"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>ADAUSDT</option><option>DOGEUSDT</option><option>SHIBUSDT</option></select><select id="cInterval"><option value="1m">1 دقیقه</option><option value="5m">5 دقیقه</option><option value="15m" selected>15 دقیقه</option><option value="1h">1 ساعت</option><option value="4h">4 ساعت</option></select><button class="btn" id="loadCandles">دریافت کندل‌ها</button></div></div><div class="chartwrap"><table id="candleTable"><thead><tr><th>زمان UTC</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr></thead><tbody id="candleRows"><tr><td colspan="6" class="neutral">برای دریافت داده، دکمه دریافت کندل‌ها را بزنید.</td></tr></tbody></table></div><p class="note" id="candleMeta">منبع: Binance Spot REST · آخرین ۱۲ کندل بسته‌شده/درحال‌تشکیل · برای تحلیل ساختار بازار باید زمان بسته‌شدن کندل نیز لحاظ شود.</p></article>
-<article class="card span12"><div class="cardhead"><b>تحلیل ساختار بازار ICT · نسخه آزمایشی</b><small id="ictState">در انتظار داده کندل بسته‌شده</small></div><div class="metric-grid"><div class="metric"><small>جهت ساختار</small><strong id="ictBias">—</strong></div><div class="metric"><small>آخرین رویداد ساختاری</small><strong id="ictEvent">—</strong></div><div class="metric"><small>آخرین Swing High</small><strong id="ictHigh">—</strong></div><div class="metric"><small>آخرین Swing Low</small><strong id="ictLow">—</strong></div><div class="metric"><small>Displacement</small><strong id="ictDisplacement">—</strong></div><div class="metric"><small>آخرین FVG</small><strong id="ictFvg">—</strong></div><div class="metric"><small>Equal Highs (EQH)</small><strong id="ictEqh">—</strong></div><div class="metric"><small>Equal Lows (EQL)</small><strong id="ictEql">—</strong></div><div class="metric"><small>آخرین Liquidity Sweep</small><strong id="ictSweep">—</strong></div></div><div class="analysis-detail" id="ictDetail">این بخش فقط کندل‌های بسته‌شده را بررسی می‌کند. Swing با پنجره دو کندلی در هر سمت تأیید می‌شود؛ شکست ساختار فقط با بسته‌شدن قیمت آن‌سوی سطح ثبت خواهد شد. این خروجی هنوز سیگنال ورود نیست.</div></article><article class="card span6"><div class="cardhead"><b>وضعیت اتصال منابع</b><button class="btn" id="refresh">بررسی مجدد</button></div><table><tbody><tr><td>Binance REST</td><td id="restStatus" class="neutral">در انتظار</td></tr><tr><td>Binance WebSocket</td><td id="wsStatus" class="neutral">در انتظار</td></tr><tr><td>Frankfurter FX</td><td id="fxStatus" class="neutral">در انتظار</td></tr><tr><td>XAUS Gold</td><td id="goldStatus" class="neutral">در انتظار</td></tr></tbody></table></article>
+<article class="card span12"><div class="cardhead"><b>تحلیل ساختار بازار ICT · نسخه آزمایشی</b><small id="ictState">در انتظار داده کندل بسته‌شده</small></div><div class="metric-grid"><div class="metric"><small>جهت ساختار</small><strong id="ictBias">—</strong></div><div class="metric"><small>آخرین رویداد ساختاری</small><strong id="ictEvent">—</strong></div><div class="metric"><small>آخرین Swing High</small><strong id="ictHigh">—</strong></div><div class="metric"><small>آخرین Swing Low</small><strong id="ictLow">—</strong></div><div class="metric"><small>Displacement</small><strong id="ictDisplacement">—</strong></div><div class="metric"><small>آخرین FVG</small><strong id="ictFvg">—</strong></div><div class="metric"><small>Equal Highs (EQH)</small><strong id="ictEqh">—</strong></div><div class="metric"><small>Equal Lows (EQL)</small><strong id="ictEql">—</strong></div><div class="metric"><small>آخرین Liquidity Sweep</small><strong id="ictSweep">—</strong></div><div class="metric"><small>آخرین Order Block</small><strong id="ictOb">—</strong></div></div><div class="analysis-detail" id="ictDetail">این بخش فقط کندل‌های بسته‌شده را بررسی می‌کند. Swing با پنجره دو کندلی در هر سمت تأیید می‌شود؛ شکست ساختار فقط با بسته‌شدن قیمت آن‌سوی سطح ثبت خواهد شد. این خروجی هنوز سیگنال ورود نیست.</div></article><article class="card span6"><div class="cardhead"><b>وضعیت اتصال منابع</b><button class="btn" id="refresh">بررسی مجدد</button></div><table><tbody><tr><td>Binance REST</td><td id="restStatus" class="neutral">در انتظار</td></tr><tr><td>Binance WebSocket</td><td id="wsStatus" class="neutral">در انتظار</td></tr><tr><td>Frankfurter FX</td><td id="fxStatus" class="neutral">در انتظار</td></tr><tr><td>XAUS Gold</td><td id="goldStatus" class="neutral">در انتظار</td></tr></tbody></table></article>
 <article class="card span6"><div class="cardhead"><b>محدودیت‌ها و کنترل کیفیت</b><small>شفافیت داده</small></div><p class="note">• کریپتو: Spot؛ برای تحلیل مشتقات به منبع Futures و Open Interest/Funding جدا نیاز است.<br>• فارکس: نرخ مرجع روزانه؛ برای اسکالپ مناسب نیست.<br>• طلا: فقط پس از شناسایی قطعی فیلد قیمت و timestamp نمایش داده خواهد شد.<br>• نفت: بدون منبع تأییدشده، عدد ساختگی تولید نمی‌شود.<br>• این نسخه فقط داده‌خوان است و سفارش معاملاتی ارسال نمی‌کند.</p></article>
 </section><div class="foot">MASTER FINANCE · MARKET DATA ENGINE V1.3 · داده‌ها فقط پس از دریافت موفق از منبع نمایش داده می‌شوند.</div></main>
 <script>
@@ -124,7 +124,7 @@ async function loadCrypto(){try{const symbols=assets.map(a=>a[0]);const path='/a
 function analyzeICTStructure(){
  const a=analysisCandles.filter(x=>x.closed).slice().sort((x,y)=>x.t-y.t);
  const state=$('ictState');
- if(a.length<8){state.textContent='داده کافی نیست';$('ictBias').textContent='نامشخص';$('ictEvent').textContent='—';$('ictHigh').textContent='—';$('ictLow').textContent='—';$('ictEqh').textContent='—';$('ictEql').textContent='—';$('ictSweep').textContent='—';$('ictDetail').textContent='برای تحلیل ساختار حداقل ۸ کندل بسته‌شده لازم است.';return}
+ if(a.length<8){state.textContent='داده کافی نیست';$('ictBias').textContent='نامشخص';$('ictEvent').textContent='—';$('ictHigh').textContent='—';$('ictLow').textContent='—';$('ictEqh').textContent='—';$('ictEql').textContent='—';$('ictSweep').textContent='—';$('ictOb').textContent='—';$('ictDetail').textContent='برای تحلیل ساختار حداقل ۸ کندل بسته‌شده لازم است.';return}
  const highs=[],lows=[],events=[];
  let activeHigh=null,activeLow=null,bias='خنثی';
  const fmtPrice=p=>fmt(p,a[a.length-1].c<1?8:2);
@@ -146,13 +146,13 @@ function analyzeICTStructure(){
    const priorBias=bias;
    const kind=priorBias==='نزولی'?'CHoCH صعودی':priorBias==='صعودی'?'BOS صعودی':'شکست صعودی اولیه';
    activeHigh.broken=true;bias='صعودی';
-   events.push({kind,t:bar.t,level:activeHigh.p,dir:'bull'});
+   events.push({kind,t:bar.t,i:i,level:activeHigh.p,dir:'bull'});
   }
   if(activeLow&&!activeLow.broken&&bar.c<activeLow.p&&prev.c>=activeLow.p){
    const priorBias=bias;
    const kind=priorBias==='صعودی'?'CHoCH نزولی':priorBias==='نزولی'?'BOS نزولی':'شکست نزولی اولیه';
    activeLow.broken=true;bias='نزولی';
-   events.push({kind,t:bar.t,level:activeLow.p,dir:'bear'});
+   events.push({kind,t:bar.t,i:i,level:activeLow.p,dir:'bear'});
   }
  }
  const lastH=highs[highs.length-1],lastL=lows[lows.length-1],lastEvent=events[events.length-1];
@@ -163,8 +163,8 @@ function analyzeICTStructure(){
   const avgBody=prior.reduce((s,x)=>s+Math.abs(x.c-x.o),0)/prior.length;
   const closePos=range>0?(bar.c-bar.l)/range:0.5;
   if(avgBody>0&&body>=avgBody*1.5&&range>0&&body/range>=0.65){
-   if(bar.c>bar.o&&closePos>=0.75)displacements.push({dir:'bull',t:bar.t,bodyRatio:body/avgBody});
-   else if(bar.c<bar.o&&closePos<=0.25)displacements.push({dir:'bear',t:bar.t,bodyRatio:body/avgBody});
+   if(bar.c>bar.o&&closePos>=0.75)displacements.push({dir:'bull',i:i,t:bar.t,bodyRatio:body/avgBody});
+   else if(bar.c<bar.o&&closePos<=0.25)displacements.push({dir:'bear',i:i,t:bar.t,bodyRatio:body/avgBody});
   }
  }
  const gaps=[];
@@ -202,9 +202,33 @@ function analyzeICTStructure(){
  }
  const sweeps=[findSweep(eqh,'high'),findSweep(eql,'low')].filter(Boolean).sort((x,y)=>y.t-x.t);
  const lastSweep=sweeps[0];
+ const orderBlocks=[];
+ displacements.forEach(disp=>{
+  const confirmingBreak=events.find(e=>e.dir===disp.dir&&e.i>=disp.i&&e.i<=disp.i+3);
+  if(!confirmingBreak)return;
+  const from=Math.max(0,disp.i-5);
+  let origin=-1;
+  for(let j=disp.i-1;j>=from;j--){
+   const candidate=a[j];
+   if(disp.dir==='bull'&&candidate.c<candidate.o){origin=j;break}
+   if(disp.dir==='bear'&&candidate.c>candidate.o){origin=j;break}
+  }
+  if(origin<0)return;
+  const candle=a[origin];
+  const ob={dir:disp.dir,i:origin,t:candle.t,lo:candle.l,hi:candle.h,state:'fresh',confirmT:a[confirmingBreak.i].t};
+  for(let j=origin+1;j<a.length;j++){
+   const later=a[j];
+   if(ob.dir==='bull'&&later.c<ob.lo){ob.state='invalidated';break}
+   if(ob.dir==='bear'&&later.c>ob.hi){ob.state='invalidated';break}
+   if(later.h>=ob.lo&&later.l<=ob.hi)ob.state='mitigated';
+  }
+  orderBlocks.push(ob);
+ });
+ const lastOb=orderBlocks[orderBlocks.length-1];
  $('ictEqh').textContent=eqh?fmtPrice(eqh.level)+' · محدوده نقدینگی':'شناسایی نشد';
  $('ictEql').textContent=eql?fmtPrice(eql.level)+' · محدوده نقدینگی':'شناسایی نشد';
  $('ictSweep').textContent=lastSweep?(lastSweep.type==='bull'?'Bullish Sweep':'Bearish Sweep')+' · '+fmtPrice(lastSweep.level):'Sweep تأیید نشد';
+ $('ictOb').textContent=lastOb?(lastOb.dir==='bull'?'Bullish OB':'Bearish OB')+' · '+fmtPrice(lastOb.lo)+'–'+fmtPrice(lastOb.hi)+' · '+({fresh:'تازه',mitigated:'لمس‌شده',invalidated:'ابطال‌شده'}[lastOb.state]):'OB معتبر یافت نشد';
  $('ictDisplacement').textContent=lastDisp?(lastDisp.dir==='bull'?'صعودی':'نزولی')+' · '+lastDisp.bodyRatio.toFixed(1)+'×':'یافت نشد';
  $('ictFvg').textContent=lastGap?(lastGap.dir==='bull'?'صعودی':'نزولی')+' · '+(lastGap.filled?'پرشده':'باز'):'یافت نشد';
  $('ictBias').textContent=bias;
@@ -213,7 +237,7 @@ function analyzeICTStructure(){
  $('ictLow').textContent=lastL?fmtPrice(lastL.p):'—';
  state.textContent=a.length+' کندل بسته‌شده · '+highs.length+' سقف و '+lows.length+' کف تأییدشده · '+events.length+' شکست';
  const eventText=events.slice(-4).reverse().map(e=>e.kind+' ('+new Date(e.t).toISOString().slice(0,16).replace('T',' ')+' UTC، سطح '+fmtPrice(e.level)+')').join(' | ');
- $('ictDetail').textContent='نماد '+$('cSymbol').value+' · تایم‌فریم '+$('cInterval').value+' · '+(lastEvent?'آخرین رویداد: '+new Date(lastEvent.t).toISOString().slice(0,16).replace('T',' ')+' UTC · سطح '+fmtPrice(lastEvent.level):'هنوز شکست ساختاری ثبت نشده')+' · رویدادهای اخیر: '+(eventText||'—')+' · Displacement: بدنه حداقل 1.5 برابر میانگین 10 کندل قبل و حداقل 65٪ دامنه کندل؛ FVG: شکاف سه‌کندلی کلاسیک، وضعیت پرشدن فقط با عبور کامل از محدوده سنجیده می‌شود. نقدینگی: EQH/EQL با تلورانس max(0.05٪ قیمت، 0.1×ATR14) و حداکثر 12 پیوت اخیر؛ Sweep فقط با عبور wick از سطح و بسته‌شدن دوباره داخل آن در 100 کندل اخیر ثبت می‌شود. این‌ها فیلترهای اولیه‌اند و هنوز با بک‌تست اعتبارسنجی نشده‌اند.';
+ $('ictDetail').textContent='نماد '+$('cSymbol').value+' · تایم‌فریم '+$('cInterval').value+' · '+(lastEvent?'آخرین رویداد: '+new Date(lastEvent.t).toISOString().slice(0,16).replace('T',' ')+' UTC · سطح '+fmtPrice(lastEvent.level):'هنوز شکست ساختاری ثبت نشده')+' · رویدادهای اخیر: '+(eventText||'—')+' · Displacement: بدنه حداقل 1.5 برابر میانگین 10 کندل قبل و حداقل 65٪ دامنه کندل؛ FVG: شکاف سه‌کندلی کلاسیک، وضعیت پرشدن فقط با عبور کامل از محدوده سنجیده می‌شود. نقدینگی: EQH/EQL با تلورانس max(0.05٪ قیمت، 0.1×ATR14) و حداکثر 12 پیوت اخیر؛ Sweep فقط با عبور wick از سطح و بسته‌شدن دوباره داخل آن در 100 کندل اخیر ثبت می‌شود. OB: آخرین کندل مخالف در حداکثر ۵ کندل پیش از Displacement، فقط در صورت تأیید شکست هم‌جهت طی ۳ کندل بعدی؛ محدوده کامل wick تا wick. Mitigated با بازگشت قیمت به محدوده و Invalidated با بسته‌شدن آن‌سوی مرز دور تعریف می‌شود. این‌ها فیلترهای اولیه‌اند و هنوز با بک‌تست اعتبارسنجی نشده‌اند.';
 }
 function setAnalysisCandles(rows){
  analysisCandles=rows.map(k=>({t:Number(k[0]),o:Number(k[1]),h:Number(k[2]),l:Number(k[3]),c:Number(k[4]),v:Number(k[5]),closed:Number(k[6])<Date.now()||Number(k[6])===0}));
