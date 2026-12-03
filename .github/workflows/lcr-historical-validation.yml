@@ -1,0 +1,29 @@
+name: LCR historical validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  historical-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run Binance historical validation
+        run: node scripts/lcr-historical-validation.js
+      - name: Upload historical report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lcr-historical-report
+          path: reports/lcr-historical-report.json
+          if-no-files-found: warn
+          retention-days: 30
