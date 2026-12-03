@@ -28,7 +28,7 @@ function loadEngine() {
 async function fetchCandles(symbol, interval, limit) {
   const endpoint = "https://data-api.binance.vision/api/v3/klines";
   const now = Date.now();
-  const intervalMs = interval === "1h" ? 3600000 : 300000;
+  const intervalMs = interval === "4h" ? 14400000 : interval === "1h" ? 3600000 : 300000;
   let rows = [];
   let cursor = now - limit * intervalMs;
   while (rows.length < limit) {
