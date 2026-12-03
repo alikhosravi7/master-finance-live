@@ -8,7 +8,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT"];
-const INTERVAL = "4h";
+const INTERVALS = ["4h", "1h"];
 const LIMIT = 5000;
 const PAGE_LIMIT = 1000;
 const FEE_BPS_PER_SIDE = 5;
@@ -25,17 +25,17 @@ function loadEngine() {
   return new Function(html.slice(start, end) + "; return {buildLcrSnapshot,simulateLcrWindow,summarizeLcrTrades};")();
 }
 
-async function fetchCandles(symbol) {
+async function fetchCandles(symbol, interval) {
   const endpoint = "https://data-api.binance.vision/api/v3/klines";
   const now = Date.now();
-  const intervalMs = 4 * 60 * 60 * 1000;
+  const intervalMs = interval === "4h" ? 4 * 60 * 60 * 1000 : 60 * 60 * 1000;
   let rows = [];
   let cursor = now - LIMIT * intervalMs;
   while (rows.length < LIMIT) {
     const pageLimit = Math.min(PAGE_LIMIT, LIMIT - rows.length);
     const url = new URL(endpoint);
     url.search = new URLSearchParams({
-      symbol, interval: INTERVAL, limit: String(pageLimit), startTime: String(cursor)
+      symbol, interval, limit: String(pageLimit), startTime: String(cursor)
     });
     let response;
     for (let attempt = 1; attempt <= 3; attempt++) {
@@ -110,7 +110,7 @@ async function main() {
   const report = {
     generatedAt: new Date().toISOString(),
     source: "Binance Spot public klines API (data-api.binance.vision)",
-    interval: INTERVAL,
+    intervals: INTERVALS,
     requestedLimit: LIMIT,
     pageLimit: PAGE_LIMIT,
     symbols: SYMBOLS,
@@ -128,10 +128,11 @@ async function main() {
     results: []
   };
 
-  for (const symbol of SYMBOLS) {
+  for (const interval of INTERVALS) {
+    for (const symbol of SYMBOLS) {
     try {
-      const { candles, quality } = await fetchCandles(symbol);
-      const item = { symbol, quality, status: "insufficient-data" };
+      const { candles, quality } = await fetchCandles(symbol, interval);
+      const item = { symbol, interval, quality, status: "insufficient-data" };
       if (quality.duplicates || quality.invalidOhlc) {
         item.status = "data-quality-failed";
       } else if (candles.length >= MIN_CANDLES) {
@@ -181,10 +182,11 @@ async function main() {
           : "Closed-trade sample is below the review threshold; do not infer win rate, expectancy, or profitability from this run.";
       }
       report.results.push(item);
-      console.log(symbol + ": " + item.status + " · " + quality.closedCandles + " closed candles");
+      console.log(symbol + " " + interval + ": " + item.status + " · " + quality.closedCandles + " closed candles");
     } catch (error) {
       report.results.push({ symbol, status: "data-fetch-error", error: String(error.message || error) });
-      console.error(symbol + ": " + String(error.message || error));
+      console.error(symbol + " " + interval + ": " + String(error.message || error));
+    }
     }
   }
 
