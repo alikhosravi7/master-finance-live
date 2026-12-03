@@ -5,6 +5,8 @@
 - **نسخه وب:** https://alikhosravi7.github.io/master-finance-live/
 - **مخزن:** https://github.com/alikhosravi7/master-finance-live
 - **مشخصات مکانیکی LCR:** [LCR_MECHANICAL_SPEC.md](./LCR_MECHANICAL_SPEC.md)
+- **گزارش پایلوت تاریخی:** [LCR_HISTORICAL_PILOT_2026-12-03.md](./LCR_HISTORICAL_PILOT_2026-12-03.md)
+- **پروتکل Forward Test کاغذی:** [LCR_FORWARD_TEST_PROTOCOL.md](./LCR_FORWARD_TEST_PROTOCOL.md)
 - **آزمون‌های رگرسیون:** [tests/lcr-mechanical.test.js](./tests/lcr-mechanical.test.js)
 
 ## وضعیت انتشار
