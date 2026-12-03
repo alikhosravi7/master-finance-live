@@ -1,4 +1,5 @@
 name: LCR historical validation
+# Re-run on validator updates to publish a fresh historical report.
 
 on:
   push:
