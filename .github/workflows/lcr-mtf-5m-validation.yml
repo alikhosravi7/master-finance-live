@@ -1,0 +1,35 @@
+name: LCR 1h signal with 5m execution validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "scripts/lcr-mtf-5m-validation.js"
+      - ".github/workflows/lcr-mtf-5m-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mtf-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run 1h signal / 5m entry validation
+        run: node scripts/lcr-mtf-5m-validation.js
+      - name: Upload MTF report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lcr-mtf-5m-report
+          path: reports/lcr-mtf-5m-report.json
+          if-no-files-found: warn
+          retention-days: 30
