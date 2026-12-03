@@ -101,7 +101,22 @@ function metrics(engine, candles, from, to) {
     maxDrawdownPct: Number(s.maxDDPct.toFixed(4)),
     maxLosingStreak: s.maxStreak,
     avgWinR: s.avgWin === null ? null : Number(s.avgWin.toFixed(4)),
-    avgLossR: s.avgLoss === null ? null : Number(s.avgLoss.toFixed(4))
+    avgLossR: s.avgLoss === null ? null : Number(s.avgLoss.toFixed(4)),
+    tradeDetails: s.closed.map(t => ({
+      direction: t.dir === "bull" ? "LONG" : "SHORT",
+      signalTime: new Date(t.signalTime).toISOString(),
+      entryTime: new Date(t.entryTime).toISOString(),
+      exitTime: new Date(t.exitTime).toISOString(),
+      entry: Number(t.entry.toPrecision(10)),
+      stop: Number(t.stop.toPrecision(10)),
+      target: Number(t.target.toPrecision(10)),
+      plannedRR: Number(t.rr.toFixed(3)),
+      grossR: Number(t.grossR.toFixed(4)),
+      netR: Number(t.netR.toFixed(4)),
+      outcome: t.outcome,
+      barsToFill: t.barsToFill,
+      holdBars: t.holdBars
+    }))
   };
 }
 
