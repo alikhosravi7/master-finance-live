@@ -95,7 +95,7 @@ GitHub Actions همین تست‌ها را هنگام تغییر `index.html` ی
 فایل `scripts/lcr-historical-validation.js` توابع تولیدی `buildLcrSnapshot`، `simulateLcrWindow` و `summarizeLcrTrades` را از `index.html` استخراج می‌کند؛ بنابراین منطق بک‌تست جداگانه یا بازنویسی‌شده‌ای برای گزارش استفاده نمی‌شود.
 
 - منبع داده: Binance Spot public klines API.
-- مجموعه پایلوت: BTCUSDT، ETHUSDT و SOLUSDT در 4h، حداکثر ۵۰۰۰ کندل بسته برای هر نماد (صفحه‌بندی ۱۰۰۰تایی).
+- مجموعه پایلوت: BTCUSDT، ETHUSDT و SOLUSDT در 4h و 1h، حداکثر ۵۰۰۰ کندل بسته برای هر نماد (صفحه‌بندی ۱۰۰۰تایی).
 - تفکیک زمانی: ۷۰٪ ابتدایی برای In-Sample و ۳۰٪ انتهایی برای Out-of-Sample؛ Walk-Forward چهار پنجره پس از ۴۰٪ warm-up.
 - هزینه‌های آزمایشی: ۵ bps کارمزد و ۲ bps لغزش برای هر سمت؛ صرفاً فرض آزمایش و نه هزینه واقعی.
 - کنترل کیفیت: کندل تکراری، OHLC نامعتبر، فاصله زمانی بین کندل‌ها و تعداد کندل بسته بررسی می‌شود.
