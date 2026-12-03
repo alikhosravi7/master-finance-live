@@ -304,7 +304,7 @@ function simulateLcrWindow(a,fromIndex,toIndex,feeBps,slipBps,maxWait){
   const snap=buildLcrSnapshot(a.slice(0,i+1));if(!snap||i<=snap.eventIndex){i++;continue}
   const entry=(snap.zone.lo+snap.zone.hi)/2,buffer=Math.max(snap.atr*.1,Math.abs(entry)*.0001);
   const stop=snap.dir==='bull'?Math.min(snap.zone.lo,a[snap.sw.i].l)-buffer:Math.max(snap.zone.hi,a[snap.sw.i].h)+buffer;
-  if((snap.dir==='bull'&&stop>=entry)||(snap.dir==='bear'&&stop<=entry)){i++;continue}
+  if((snap.dir==='bull'&&stop>=entry)||(snap.dir==='bear'&&stop<=entry)||(snap.dir==='bull'&&a[i].c<=stop)||(snap.dir==='bear'&&a[i].c>=stop)){i++;continue}
   const candidates=(snap.dir==='bull'?snap.highs.filter(p=>p.p>entry):snap.lows.filter(p=>p.p<entry)).map(p=>p.p);
   const pool=snap.dir==='bull'?(snap.eqh&&snap.eqh.level>entry?snap.eqh.level:null):(snap.eql&&snap.eql.level<entry?snap.eql.level:null);
   if(pool!==null)candidates.push(pool);
@@ -384,10 +384,11 @@ function buildLcrMechanicalPlan(a){
 }
 function renderTradePlan(a){
  const put=(id,value)=>{const el=$(id);if(el)el.textContent=value};
- const clear=message=>{window.MF_LCR_LIVE_PLAN={ok:false,reason:message};put('tradeState','NO TRADE');put('tradeEntry','—');put('tradeStop','—');put('tradeTarget','—');put('tradeRR','—');put('tradeRisk','—');put('tradeSize','—');put('tradeDetail',message)};
+ const clear=message=>{window.MF_LCR_LIVE_PLAN={ok:false,reason:message};put('tradeState','NO TRADE');put('tradeEntry','—');put('tradeStop','—');put('tradeTarget','—');put('tradeRR','—');put('tradeRisk','—');put('tradeSize','—');put('tradeDetail',message);put('setupDirection','—');put('setupScore','—');put('setupStatus','NO TRADE');put('setupZone','—');put('setupState','قوانین مکانیکی کامل نیست');put('setupDetail',message)};
  const plan=buildLcrMechanicalPlan(a);
  if(!plan.ok){clear('NO TRADE · '+plan.reason);return}
  window.MF_LCR_LIVE_PLAN=plan;
+ put('setupDirection',plan.dir==='bull'?'LONG':'SHORT');put('setupScore','قوانین پاس شد');put('setupStatus','آماده‌سازی سفارش Limit');put('setupZone',plan.zone.name+' · '+fmt(plan.zone.lo,plan.entry<1?8:2)+'–'+fmt(plan.zone.hi,plan.entry<1?8:2));put('setupState','ستاپ مکانیکی معتبر');put('setupDetail','همان موتور مشترک سیگنال و بک‌تست: Sweep → Displacement → '+plan.eventKind+' → ناحیه تازه. عمر ستاپ '+plan.setupAge+' از حداکثر ۳۰ کندل؛ ورود در ۵۰٪ ناحیه، SL/TP و RR از قوانین ثابت محاسبه شده‌اند. امتیاز احتمال برد نمایش داده نمی‌شود.');
  const fmtP=p=>fmt(p,plan.entry<1?8:2),capital=Number($('riskCapital')?.value),validCapital=Number.isFinite(capital)&&capital>0;
  put('tradeState','LIMIT آماده · اعتبار '+plan.waitBars+' کندل بسته');
  put('tradeEntry',fmtP(plan.entry));put('tradeStop',fmtP(plan.stop));put('tradeTarget',fmtP(plan.target));put('tradeRR','1 : '+plan.rr.toFixed(2));
