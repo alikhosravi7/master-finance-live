@@ -103,6 +103,7 @@ async function main() {
       split: "chronological 70% in-sample / 30% out-of-sample",
       walkForward: "four sequential windows after 40% warm-up",
       minimumCandles: MIN_CANDLES,
+      minimumReviewSample: { fullClosedTrades: 30, outOfSampleClosedTrades: 10 },
       noParameterOptimization: true,
       noLiveOrders: true
     },
@@ -154,6 +155,12 @@ async function main() {
         item.fullSample = full;
         item.outOfSample = oos;
         item.walkForward = { aggregate: wf, folds };
+        item.validationGate = (full.trades >= 30 && oos.trades >= 10)
+          ? "SAMPLE_READY_FOR_REVIEW"
+          : "INSUFFICIENT_TRADE_SAMPLE";
+        item.validationNote = item.validationGate === "SAMPLE_READY_FOR_REVIEW"
+          ? "Minimum review sample reached; independent replication and forward paper testing are still required."
+          : "Closed-trade sample is below the review threshold; do not infer win rate, expectancy, or profitability from this run.";
       }
       report.results.push(item);
       console.log(symbol + ": " + item.status + " · " + quality.closedCandles + " closed candles");
