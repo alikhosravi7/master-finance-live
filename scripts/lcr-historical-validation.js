@@ -8,7 +8,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT"];
-const INTERVALS = ["4h", "1h"];
+const INTERVALS = ["4h", "1h", "5m"];
 const LIMIT = 5000;
 const PAGE_LIMIT = 1000;
 const FEE_BPS_PER_SIDE = 5;
@@ -28,7 +28,7 @@ function loadEngine() {
 async function fetchCandles(symbol, interval) {
   const endpoint = "https://data-api.binance.vision/api/v3/klines";
   const now = Date.now();
-  const intervalMs = interval === "4h" ? 4 * 60 * 60 * 1000 : 60 * 60 * 1000;
+  const intervalMs = interval === "4h" ? 4 * 60 * 60 * 1000 : interval === "1h" ? 60 * 60 * 1000 : 5 * 60 * 1000;
   let rows = [];
   let cursor = now - LIMIT * intervalMs;
   while (rows.length < LIMIT) {
@@ -72,7 +72,7 @@ async function fetchCandles(symbol, interval) {
     seen.add(c.t);
     if (![c.o,c.h,c.l,c.c,c.volume].every(Number.isFinite) ||
         c.h < Math.max(c.o,c.c,c.l) || c.l > Math.min(c.o,c.c,c.h)) invalidOhlc++;
-    if (i && c.t - candles[i-1].t !== 4 * 60 * 60 * 1000) gaps++;
+    if (i && c.t - candles[i-1].t !== intervalMs) gaps++;
   }
   return {
     candles,
