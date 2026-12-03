@@ -9,7 +9,8 @@ const path = require("node:path");
 
 const SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT"];
 const INTERVAL = "4h";
-const LIMIT = 1000;
+const LIMIT = 5000;
+const PAGE_LIMIT = 1000;
 const FEE_BPS_PER_SIDE = 5;
 const SLIPPAGE_BPS_PER_SIDE = 2;
 const MAX_WAIT_BARS = 10;
@@ -25,22 +26,38 @@ function loadEngine() {
 }
 
 async function fetchCandles(symbol) {
-  const url = new URL("https://data-api.binance.vision/api/v3/klines");
-  url.search = new URLSearchParams({ symbol, interval: INTERVAL, limit: String(LIMIT) });
-  let response;
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      response = await fetch(url, { headers: { "user-agent": "MasterFinance-LCR-Historical-Validator/1.0" } });
-      if (response.ok) break;
-      if (attempt === 3) throw new Error("Binance HTTP " + response.status);
-    } catch (error) {
-      if (attempt === 3) throw error;
-      await new Promise(resolve => setTimeout(resolve, attempt * 1200));
-    }
-  }
-  const rows = await response.json();
-  if (!Array.isArray(rows)) throw new Error("Unexpected Binance response for " + symbol);
+  const endpoint = "https://data-api.binance.vision/api/v3/klines";
   const now = Date.now();
+  const intervalMs = 4 * 60 * 60 * 1000;
+  let rows = [];
+  let cursor = now - LIMIT * intervalMs;
+  while (rows.length < LIMIT) {
+    const pageLimit = Math.min(PAGE_LIMIT, LIMIT - rows.length);
+    const url = new URL(endpoint);
+    url.search = new URLSearchParams({
+      symbol, interval: INTERVAL, limit: String(pageLimit), startTime: String(cursor)
+    });
+    let response;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        response = await fetch(url, { headers: { "user-agent": "MasterFinance-LCR-Historical-Validator/1.0" } });
+        if (response.ok) break;
+        if (attempt === 3) throw new Error("Binance HTTP " + response.status);
+      } catch (error) {
+        if (attempt === 3) throw error;
+        await new Promise(resolve => setTimeout(resolve, attempt * 1200));
+      }
+    }
+    const page = await response.json();
+    if (!Array.isArray(page)) throw new Error("Unexpected Binance response for " + symbol);
+    if (!page.length) break;
+    rows = rows.concat(page);
+    const lastOpen = Number(page[page.length - 1][0]);
+    if (!Number.isFinite(lastOpen) || lastOpen < cursor) throw new Error("Invalid pagination cursor for " + symbol);
+    cursor = lastOpen + intervalMs;
+    if (page.length < pageLimit) break;
+  }
+  rows = rows.slice(-LIMIT);
   const candles = rows
     .filter(row => Number(row[6]) < now)
     .map(row => ({
@@ -95,6 +112,7 @@ async function main() {
     source: "Binance Spot public klines API (data-api.binance.vision)",
     interval: INTERVAL,
     requestedLimit: LIMIT,
+    pageLimit: PAGE_LIMIT,
     symbols: SYMBOLS,
     assumptions: {
       feeBpsPerSide: FEE_BPS_PER_SIDE,
