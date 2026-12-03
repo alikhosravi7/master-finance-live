@@ -8,7 +8,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT"];
 const LTF_INTERVAL = "5m";
-const HTF_INTERVAL = "1h";
+const HTF_INTERVALS = ["4h", "1h"];
 const LTF_LIMIT = 20000;
 const HTF_WARMUP_HOURS = 48;
 const PAGE_LIMIT = 1000;
@@ -86,20 +86,21 @@ function planFromSnapshot(a,snap){
   return {dir:snap.dir,entry,stop,target,rr,sw:snap.sw,eventIndex:snap.eventIndex,zone:snap.zone,atr:snap.atr,eventKind:snap.eventKind};
 }
 
-function simulateMtf(engine,htf,ltf,fromLtf,toLtf){
-  const trades=[];let unfilled=0,blockedSignals=0,blockedUntil=fromLtf-1;
+function simulateMtf(engine,htf,ltf,fromLtf,toLtf,htfIntervalMs){
+  const trades=[],unfilledDetails=[];let unfilled=0,blockedSignals=0,blockedUntil=fromLtf-1,detectedSetups=0,validPlans=0,rejectedPlans=0;
   const startTime=ltf[fromLtf]?.t??Infinity,endTime=ltf[Math.min(toLtf,ltf.length)-1]?.t??-Infinity;
   const seenSetups=new Set();
   for(let i=30;i<htf.length;i++){
-    const signalTime=htf[i].t+3600000;
+    const signalTime=htf[i].t+htfIntervalMs;
     if(signalTime<startTime||signalTime>endTime)continue;
     const snap=engine.buildLcrSnapshot(htf.slice(0,i+1));
     if(!snap||i<=snap.eventIndex)continue;
     const key=[snap.dir,snap.sw.i,snap.eventIndex,snap.zone.lo,snap.zone.hi].join("|");
     if(seenSetups.has(key))continue;
-    seenSetups.add(key);
+    seenSetups.add(key);detectedSetups++;
     const plan=planFromSnapshot(htf.slice(0,i+1),snap);
-    if(!plan)continue;
+    if(!plan){rejectedPlans++;continue}
+    validPlans++;
     let signalIndex=ltf.findIndex((c,j)=>j>=fromLtf&&j<toLtf&&c.t>=signalTime);
     if(signalIndex<0)continue;
     if(signalIndex<=blockedUntil){blockedSignals++;continue}
@@ -110,7 +111,7 @@ function simulateMtf(engine,htf,ltf,fromLtf,toLtf){
       const gappedThroughStop=plan.dir==="bull"?b.o<=plan.stop:b.o>=plan.stop;
       if(touch&&!gappedThroughStop){fill=j;break}
     }
-    if(fill<0){unfilled++;continue}
+    if(fill<0){unfilled++;unfilledDetails.push({direction:plan.dir==="bull"?"LONG":"SHORT",signalTime:new Date(signalTime).toISOString(),entry:plan.entry,stop:plan.stop,target:plan.target,plannedRR:plan.rr,reason:"Limit entry not touched within "+ENTRY_WAIT_5M_BARS+" subsequent 5m candles"});continue}
     let exitIndex=toLtf-1,exitPrice=ltf[exitIndex].c,grossR=null,outcome="باز · پایان بازه";
     for(let j=fill;j<toLtf;j++){
       const b=ltf[j],hitStop=plan.dir==="bull"?b.l<=plan.stop:b.h>=plan.stop;
@@ -133,7 +134,7 @@ function simulateMtf(engine,htf,ltf,fromLtf,toLtf){
     blockedUntil=exitIndex;
   }
   const summary=engine.summarizeLcrTrades(trades.map(t=>({...t,dir:t.direction==="LONG"?"bull":"bear",signalTime:Date.parse(t.signalTime),entryTime:Date.parse(t.entryTime),exitTime:Date.parse(t.exitTime)})));
-  return {trades,unfilled,blockedSignals,stats:{
+  return {trades,unfilled,unfilledDetails,blockedSignals,detectedSetups,validPlans,rejectedPlans,stats:{
     closed:summary.closed.length,openAtEnd:trades.filter(t=>t.netR===null).length,
     winRatePct:summary.winRate,profitFactor:Number.isFinite(summary.pf)?summary.pf:(summary.pf===Infinity?"Infinity":null),
     netR:Number(summary.net.toFixed(4)),expectancyR:summary.expectancy===null?null:Number(summary.expectancy.toFixed(4)),
@@ -143,7 +144,7 @@ function simulateMtf(engine,htf,ltf,fromLtf,toLtf){
 
 async function main(){
   const engine=loadEngine();
-  const report={generatedAt:new Date().toISOString(),source:"Binance Spot public klines API",setupTimeframe:HTF_INTERVAL,executionTimeframe:LTF_INTERVAL,
+  const report={generatedAt:new Date().toISOString(),source:"Binance Spot public klines API",setupTimeframes:HTF_INTERVALS,executionTimeframe:LTF_INTERVAL,
     requested5mCandles:LTF_LIMIT,entryWaitBars:ENTRY_WAIT_5M_BARS,
     assumptions:{feeBpsPerSide:FEE_BPS_PER_SIDE,slippageBpsPerSide:SLIPPAGE_BPS_PER_SIDE,entry:"50% of fresh HTF OB/FVG zone, evaluated on subsequent 5m candles",minimumRR:3,stopFirstOnSameCandle:true,noParameterOptimization:true,noLiveOrders:true},
     results:[]};
@@ -152,20 +153,28 @@ async function main(){
       const ltfResult=await fetchCandles(symbol,LTF_INTERVAL,LTF_LIMIT);
       const ltf=ltfResult.candles;
       if(ltf.length<500)throw new Error("Insufficient 5m data");
-      const htfLimit=Math.ceil(ltf.length/12)+HTF_WARMUP_HOURS;
-      const htfResult=await fetchCandles(symbol,HTF_INTERVAL,htfLimit);
-      const minHtfTime=ltf[0].t-HTF_WARMUP_HOURS*3600000;
-      const htf=htfResult.candles.filter(c=>c.t>=minHtfTime&&c.t+3600000<=ltf.at(-1).t+300000);
       const split=Math.floor(ltf.length*.7);
-      const full=simulateMtf(engine,htf,ltf,0,ltf.length);
-      const ins=simulateMtf(engine,htf,ltf,0,split);
-      const oos=simulateMtf(engine,htf,ltf,split,ltf.length);
-      report.results.push({symbol,status:"completed",period:{from:new Date(ltf[0].t).toISOString(),to:new Date(ltf.at(-1).t).toISOString()},
-        fiveMinuteQuality:ltfResult.quality,hourlyQuality:htfResult.quality,htfCandles:htf.length,
-        full:full.stats,inSample:ins.stats,outOfSample:oos.stats,
-        unfilledOrders:full.unfilled,signalsBlockedByOpenTrade:full.blockedSignals,
-        trades:full.trades,validationGate:full.stats.closed>=30&&oos.stats.closed>=10?"SAMPLE_READY_FOR_REVIEW":"INSUFFICIENT_TRADE_SAMPLE"});
-      console.log(symbol+": "+full.stats.closed+" closed trades · "+full.unfilled+" unfilled · "+full.blockedSignals+" blocked");
+      for(const htfInterval of HTF_INTERVALS){
+        const htfMs=htfInterval==="4h"?4*3600000:3600000;
+        const htfBarsPerLtf=Math.round(htfMs/300000);
+        const warmupBars=Math.ceil(HTF_WARMUP_HOURS*3600000/htfMs);
+        const htfLimit=Math.ceil(ltf.length/htfBarsPerLtf)+warmupBars;
+        const htfResult=await fetchCandles(symbol,htfInterval,htfLimit);
+        const minHtfTime=ltf[0].t-HTF_WARMUP_HOURS*3600000;
+        const htf=htfResult.candles.filter(c=>c.t>=minHtfTime&&c.t+htfMs<=ltf.at(-1).t+300000);
+        const full=simulateMtf(engine,htf,ltf,0,ltf.length,htfMs);
+        const ins=simulateMtf(engine,htf,ltf,0,split,htfMs);
+        const oos=simulateMtf(engine,htf,ltf,split,ltf.length,htfMs);
+        report.results.push({symbol,setupTimeframe:htfInterval,executionTimeframe:LTF_INTERVAL,status:"completed",
+          period:{from:new Date(ltf[0].t).toISOString(),to:new Date(ltf.at(-1).t).toISOString()},
+          fiveMinuteQuality:ltfResult.quality,htfQuality:htfResult.quality,htfCandles:htf.length,
+          full:full.stats,inSample:ins.stats,outOfSample:oos.stats,
+          detectedSetups:full.detectedSetups,validPlans:full.validPlans,rejectedPlans:full.rejectedPlans,
+          unfilledOrders:full.unfilled,unfilledDetails:full.unfilledDetails,
+          signalsBlockedByOpenTrade:full.blockedSignals,trades:full.trades,
+          validationGate:full.stats.closed>=30&&oos.stats.closed>=10?"SAMPLE_READY_FOR_REVIEW":"INSUFFICIENT_TRADE_SAMPLE"});
+        console.log(symbol+" "+htfInterval+"→5m: "+full.stats.closed+" closed · "+full.unfilled+" unfilled · "+full.validPlans+" valid plans");
+      }
     }catch(e){report.results.push({symbol,status:"error",error:String(e.message||e)});console.error(symbol+": "+String(e.message||e))}
   }
   fs.mkdirSync(path.dirname(OUT),{recursive:true});
