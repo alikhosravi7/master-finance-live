@@ -1,6 +1,12 @@
 name: LCR historical validation
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "scripts/lcr-historical-validation.js"
+      - ".github/workflows/lcr-historical-validation.yml"
   workflow_dispatch:
 
 permissions:
