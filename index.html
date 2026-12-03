@@ -288,13 +288,13 @@ function buildLcrSnapshot(a){
  if(n-1-sw.i>30)return null; // setup validity: maximum 30 closed bars after the sweep
  const dir=sw.dir,disp=disps.filter(d=>d.dir===dir&&d.i>sw.i&&d.i<=sw.i+20).slice(-1)[0];if(!disp)return null;
  const ev=events.find(e=>e.dir===dir&&e.i>=disp.i&&e.i<=disp.i+3);if(!ev)return null;
- const gap=gaps.filter(g=>g.dir===dir&&g.i>=disp.i&&g.i<=ev.i+3).slice(-1)[0]||null;
+ const gap=gaps.filter(g=>g.dir===dir&&g.i>=disp.i&&g.i<=ev.i).slice(-1)[0]||null;
  let gapFresh=false;if(gap){gapFresh=dir==='bull'?suffixLow[gap.i+1]>gap.lo:suffixHigh[gap.i+1]<gap.hi}
  let ob=null,origin=-1;for(let j=disp.i-1;j>=Math.max(0,disp.i-5);j--){if((dir==='bull'&&a[j].c<a[j].o)||(dir==='bear'&&a[j].c>a[j].o)){origin=j;break}}
  if(origin>=0){ob={dir,i:origin,lo:a[origin].l,hi:a[origin].h,state:'fresh',confirm:ev.i};for(let j=ev.i+1;j<n;j++){if((dir==='bull'&&a[j].c<ob.lo)||(dir==='bear'&&a[j].c>ob.hi)){ob.state='invalidated';break}if(a[j].h>=ob.lo&&a[j].l<=ob.hi)ob.state='mitigated'}}
  if((ob&&ob.state==='invalidated')||(!gapFresh&&(!ob||ob.state==='invalidated')))return null;
  const zones=[];if(gap&&gapFresh)zones.push({lo:gap.lo,hi:gap.hi,name:'FVG'});if(ob&&ob.state==='fresh')zones.push({lo:ob.lo,hi:ob.hi,name:'OB'});if(!zones.length)return null;
- let zone=zones[0];if(zones.length>1){const lo=Math.max(zones[0].lo,zones[1].lo),hi=Math.min(zones[0].hi,zones[1].hi);if(lo<=hi)zone={lo,hi,name:'FVG/OB'};else zone=zones.find(z=>z.name==='OB')||zones[0]}
+ let zone=zones[0];if(zones.length>1){const lo=Math.max(zones[0].lo,zones[1].lo),hi=Math.min(zones[0].hi,zones[1].hi);if(lo<hi)zone={lo,hi,name:'FVG/OB'};else zone=zones.find(z=>z.name==='OB')||zones[0]}
  return {dir,sw,zone,highs:highs.filter(x=>!x.broken),lows:lows.filter(x=>!x.broken),eqh,eql,atr,eventIndex:ev.i,signalIndex:n-1,eventKind:ev.kind};
 }
 function simulateLcrWindow(a,fromIndex,toIndex,feeBps,slipBps,maxWait){
