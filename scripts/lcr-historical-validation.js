@@ -19,7 +19,7 @@ const OUT = path.resolve(process.cwd(), "reports", "lcr-historical-report.json")
 function loadEngine() {
   const html = fs.readFileSync(path.resolve(process.cwd(), "index.html"), "utf8");
   const start = html.indexOf("function buildLcrSnapshot(");
-  const end = html.indexOf("function buildLcrMechanicalPlan(", start);
+  const end = html.indexOf("function runLcrBacktest()", start);
   if (start < 0 || end <= start) throw new Error("Could not locate production LCR functions in index.html");
   return new Function(html.slice(start, end) + "; return {buildLcrSnapshot,simulateLcrWindow,summarizeLcrTrades};")();
 }
