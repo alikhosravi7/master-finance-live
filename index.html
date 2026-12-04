@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101a2b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Master Finance"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icons/icon-192.svg">
 <title>Master Finance | Market Engine V1.3 Live</title>
 
 
@@ -1064,4 +1064,9 @@ async function askAI(q){const url=endpoint();if(!url){const actions=localControl
 })();
 </script>
 <!-- LCR historical validation is executed in GitHub Actions; no live orders are enabled. -->
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js", {scope:"./"}).catch(err => console.warn("PWA service worker registration failed", err)));
+}
+</script>
 </body></html>
