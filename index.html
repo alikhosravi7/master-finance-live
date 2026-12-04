@@ -140,21 +140,104 @@ body.dark .btn:before{background:linear-gradient(145deg,#334765,#1a2940);box-sha
 .mf-ai-fab:before{content:"✦";width:27px;height:27px;display:inline-grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,rgba(255,255,255,.45),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.45);box-shadow:inset 1px 1px 3px rgba(255,255,255,.65),0 3px 8px rgba(0,0,0,.15);font-size:17px}
 @media(max-width:600px){.cardhead b:before{width:30px;height:30px;flex-basis:30px;border-radius:10px}.btn:before{width:15px;height:15px}}
 
+
+/* MASTER FINANCE UNIFIED DASHBOARD V3 */
+html{scroll-behavior:smooth;scroll-padding-top:22px}
+.mf-app-layout{display:grid;grid-template-columns:226px minmax(0,1fr);gap:18px;align-items:start}
+.mf-sidebar{position:sticky;top:14px;align-self:start;min-height:calc(100vh - 28px);padding:17px 12px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(165deg,rgba(18,28,47,.98),rgba(12,20,35,.98));box-shadow:0 16px 38px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:5px;color:#e8eefb;z-index:30}
+.mf-side-brand{display:flex;align-items:center;gap:10px;padding:8px 8px 17px;border-bottom:1px solid #2b3b52;margin-bottom:8px}
+.mf-brand-mark{width:35px;height:35px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#8c7dff,#16b9d1);color:white;box-shadow:0 6px 16px #6659ef55}
+.mf-side-brand b{display:block;font-size:11px;letter-spacing:1px}.mf-side-brand small{display:block;font-size:8px;color:#8f9db6;letter-spacing:1.6px;margin-top:4px;direction:ltr}
+.mf-side-caption{font-size:9px;color:#74839d;padding:13px 10px 5px;letter-spacing:.6px}
+.mf-nav-link{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:10px;text-decoration:none;color:#aab7cd;font-size:10px;transition:all .16s ease;border:1px solid transparent}
+.mf-nav-link span{width:20px;text-align:center;font-size:15px;color:#8d88ef}
+.mf-nav-link:hover,.mf-nav-link.active{background:linear-gradient(100deg,#6256d933,#00a9c722);border-color:#7771d444;color:#fff}
+.mf-nav-link.active span{color:#4dd3e5}
+.mf-sidebar-bottom{margin-top:auto;border-top:1px solid #2b3b52;padding:14px 8px 4px;color:#aab7cd;font-size:9px;line-height:1.8}
+.mf-sidebar-bottom small{display:block;color:#74839d;font-size:8px}
+.mf-sidebar-led{display:inline-block;width:7px;height:7px;border-radius:50%;background:#20d6a5;box-shadow:0 0 0 4px #20d6a51a;margin-left:6px}
+.mf-dashboard-content{grid-column:1/-1;display:contents}
+.mf-overview-card{grid-column:1/-1;padding:22px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(115deg,#121c30,#182440 62%,#123044);color:#eaf1ff;box-shadow:0 16px 38px rgba(0,0,0,.18);overflow:hidden;position:relative}
+.mf-overview-card:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,#897aff,#27c7e5,transparent)}
+.mf-overview-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.mf-eyebrow{font-size:8px;letter-spacing:2px;color:#8b9bb9;direction:ltr;display:block}
+.mf-overview-heading h2{font-size:19px;margin:9px 0 5px}.mf-overview-heading p{font-size:10px;color:#9eacc2;margin:0}
+.mf-overview-time{font-size:9px;color:#a7b6ce;border:1px solid #3b4b66;padding:8px 10px;border-radius:9px;white-space:nowrap}
+.mf-overview-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:19px}
+.mf-overview-kpi{padding:12px;border:1px solid #354560;border-radius:12px;background:rgba(255,255,255,.045);min-width:0}
+.mf-overview-kpi span{display:block;color:#a8b5ca;font-size:9px}.mf-overview-kpi b{display:block;font-size:14px;margin:8px 0 5px;overflow-wrap:anywhere}.mf-overview-kpi small{display:block;color:#788ba8;font-size:8px}
+.mf-overview-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.mf-overview-shortcuts a{font-size:9px;color:#c5d5ef;text-decoration:none;padding:7px 10px;border-radius:8px;background:#ffffff0b;border:1px solid #354560}
+.mf-overview-shortcuts a:hover{background:#ffffff18;color:#fff}
+#tv_chart_container{grid-column:1/-1;min-height:540px!important}
+.mf-app-layout>.grid{min-width:0}
+@media(max-width:1040px){.mf-app-layout{grid-template-columns:190px minmax(0,1fr);gap:12px}.mf-sidebar{padding:12px 8px}.mf-overview-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.wrap{padding:9px 9px 90px}.mf-app-layout{display:flex;flex-direction:column;gap:10px}.mf-sidebar{position:sticky;top:0;width:100%;min-height:0;max-height:none;overflow:visible;flex-direction:row;align-items:center;gap:5px;padding:7px;border-radius:12px;z-index:100}.mf-side-brand{display:none}.mf-side-caption,.mf-sidebar-bottom{display:none}.mf-nav-link{flex:0 0 auto;justify-content:center;gap:5px;padding:9px 10px;font-size:9px;white-space:nowrap}.mf-nav-link span{width:auto;font-size:13px}.mf-app-layout>.grid{width:100%;grid-template-columns:repeat(12,minmax(0,1fr))}.mf-overview-card{padding:15px}.mf-overview-heading{flex-direction:column}.mf-overview-heading h2{font-size:17px}.mf-overview-time{align-self:flex-start}.mf-overview-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mf-overview-kpi{padding:10px}.mf-overview-kpi b{font-size:12px}.mf-overview-shortcuts{gap:6px}.mf-overview-shortcuts a{font-size:8px;padding:7px 8px}#tv_chart_container{height:430px!important;min-height:430px!important}}
+@media(max-width:390px){.mf-nav-link{padding:8px 7px;font-size:8px}.mf-nav-link span{display:none}.mf-overview-kpis{grid-template-columns:1fr 1fr}}
 </style></head>
 <body><main class="wrap">
 <header class="head"><div><div class="brand">◆ MASTER FINANCE <small>MARKET DATA ENGINE · V1.3 LIVE</small></div><h1>مرکز داده و پایش بازار</h1><div class="sub">قیمت آنلاین کریپتو · WebSocket زنده · کندل‌های چندتایم‌فریمی · بدون API Key</div></div><div><div class="status"><i class="led" id="allLed"></i><span id="overall">در حال بررسی اتصال...</span></div><div class="stamp" id="clock" style="margin-top:9px">—</div><button class="btn theme-toggle" id="themeToggle" type="button" aria-label="تغییر تم">☾ تم مشکی</button></div></header>
-<section class="grid">
+<div class="mf-app-layout"><aside class="mf-sidebar" aria-label="ناوبری داشبورد">
+  <div class="mf-side-brand"><span class="mf-brand-mark">◆</span><div><b>MASTER FINANCE</b><small>TRADING WORKSPACE</small></div></div>
+  <div class="mf-side-caption">داشبورد</div>
+  <a class="mf-nav-link active" href="#dashboardOverview" data-mf-nav="dashboardOverview"><span>▦</span> نمای کلی</a>
+  <a class="mf-nav-link" href="#marketModule" data-mf-nav="marketModule"><span>◈</span> بازار رمزارزها</a>
+  <a class="mf-nav-link" href="#fxModule" data-mf-nav="fxModule"><span>◉</span> فارکس و کالاها</a>
+  <a class="mf-nav-link" href="#tv_chart_container" data-mf-nav="tv_chart_container"><span>▥</span> نمودار زنده</a>
+  <div class="mf-side-caption">تحلیل و معامله</div>
+  <a class="mf-nav-link" href="#candleModule" data-mf-nav="candleModule"><span>▤</span> داده و کندل‌ها</a>
+  <a class="mf-nav-link" href="#setupModule" data-mf-nav="setupModule"><span>⌖</span> تحلیل ICT / LCR</a>
+  <a class="mf-nav-link" href="#tradeModule" data-mf-nav="tradeModule"><span>↗</span> مدیریت معامله</a>
+  <a class="mf-nav-link" href="#backtestModule" data-mf-nav="backtestModule"><span>◷</span> بک‌تست و عملکرد</a>
+  <div class="mf-side-caption">مدیریت هوشمند</div>
+  <a class="mf-nav-link" href="#jarvisCommandCenter" data-mf-nav="jarvisCommandCenter"><span>⌘</span> مرکز فرماندهی جارویس</a>
+  <a class="mf-nav-link" href="#systemMonitor" data-mf-nav="systemMonitor"><span>◌</span> سلامت سیستم</a>
+  <a class="mf-nav-link" href="#jarvisActivityLog" data-mf-nav="jarvisActivityLog"><span>≋</span> گزارش فعالیت</a>
+  <div class="mf-sidebar-bottom"><span class="mf-sidebar-led"></span> سیستم معاملاتی داده‌خوان <small>بدون ارسال سفارش واقعی</small></div>
+</aside><section class="grid"><div class="mf-dashboard-content"><article id="dashboardOverview" class="mf-overview-card">
+  <div class="mf-overview-heading"><div><span class="mf-eyebrow">MASTER FINANCE · CONTROL PANEL</span><h2>داشبورد مرکزی بازار</h2><p>نمای لحظه‌ای وضعیت بازار، تحلیل و موتورهای معاملاتی</p></div><div class="mf-overview-time" id="overviewUpdated">در انتظار داده بازار</div></div>
+  <div class="mf-overview-kpis">
+    <div class="mf-overview-kpi"><span>بازار رمزارز</span><b id="overviewCrypto">در حال اتصال</b><small>Binance Spot · جریان زنده</small></div>
+    <div class="mf-overview-kpi"><span>فارکس</span><b id="overviewFx">—</b><small>نرخ مرجع روزانه</small></div>
+    <div class="mf-overview-kpi"><span>وضعیت LCR</span><b id="overviewLcr">در انتظار کندل</b><small>تحلیل روی نماد انتخابی</small></div>
+    <div class="mf-overview-kpi"><span>سلامت سیستم</span><b id="overviewHealth">در انتظار بررسی</b><small>شاخص تشخیصی ماژول‌ها</small></div>
+  </div>
+  <div class="mf-overview-shortcuts"><a href="#marketModule">مشاهده بازار <span>←</span></a><a href="#tv_chart_container">باز کردن نمودار <span>←</span></a><a href="#setupModule">بررسی ستاپ LCR <span>←</span></a><a href="#backtestModule">رفتن به بک‌تست <span>←</span></a></div>
+</article>
 <article id="marketModule" class="card span8"><div class="cardhead"><b>بازار رمزارزها</b><small><span class="pill">BINANCE SPOT</span> <span id="cryptoState">در حال اتصال</span></small></div><div class="controls" style="margin:8px 0 12px;flex-wrap:wrap"><input id="cryptoSearch" type="search" placeholder="جست‌وجوی نماد یا جفت‌ارز؛ مثل BTC یا ETHUSDT" aria-label="جست‌وجوی نماد رمزارز" style="flex:1;min-width:190px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text)"><small class="muted" id="cryptoCount">در حال دریافت فهرست بازار...</small><button class="btn" id="cryptoMore" type="button" hidden>نمایش نمادهای بیشتر</button></div><div style="max-height:520px;overflow:auto"><table><thead><tr><th>جفت‌ارز</th><th>قیمت / ارز مظنه</th><th>تغییر ۲۴ساعته</th><th>وضعیت / آخرین به‌روزرسانی</th></tr></thead><tbody id="cryptoRows"><tr><td colspan="4" class="neutral">در حال دریافت داده...</td></tr></tbody></table></div><p class="note">قیمت‌ها از Binance Spot می‌آیند. REST برای مقدار اولیه و تغییر ۲۴ساعته؛ WebSocket برای به‌روزرسانی لحظه‌ای. این داده‌ها معادل دفتر سفارش یا جریان معاملات Futures نیستند.</p></article>
+<div id="tv_chart_container" style="grid-column:1 / -1;width:100%;min-width:0;height:600px;min-height:600px;border:1px solid #30344d;border-radius:14px;overflow:hidden;background:#0b0e18"></div>
 <article id="fxModule" class="card span4"><div class="cardhead"><b>فارکس و طلا</b><small>منابع مستقل</small></div><div class="mini"><div class="quote"><small>EUR / USD</small><strong id="eurusd">—</strong><em id="eurMeta">در انتظار نرخ مرجع</em></div><div class="quote"><small>GBP / USD</small><strong id="gbpusd">—</strong><em id="gbpMeta">در انتظار نرخ مرجع</em></div><div class="quote"><small>XAU / USD · اونس</small><strong id="xauusd">—</strong><em id="xauMeta">منبع تأیید نشده</em></div><div class="quote"><small>USOIL</small><strong>—</strong><em>منبع تأییدشده متصل نیست</em></div></div><p class="note">Frankfurter نرخ مرجع روزانه است، نه تیک زنده. قیمت طلا تا زمان اعتبارسنجی پاسخ XAUS نمایش داده نمی‌شود.</p></article>
 
 
 <article id="systemMonitor" class="card mf-monitor"><div class="cardhead"><b>پایش مستقل سلامت سیستم</b><div class="controls"><button class="btn" id="mfHealthRefresh" type="button">بررسی سلامت</button><button class="btn" id="mfErrorManage" type="button">مدیریت خطا و بازیابی امن</button></div></div><div class="mf-monitor-score"><div><strong id="mfHealthScore">—</strong><small>امتیاز سلامت از ۱۰۰ · شاخص تشخیصی</small></div><span class="pill" id="mfHealthState">در انتظار بررسی</span><span class="muted" id="mfHealthMeta">آخرین بررسی: —</span></div><div class="mf-monitor-grid" id="mfHealthModules"><div class="muted">در حال آماده‌سازی وضعیت ماژول‌ها...</div></div><div class="mf-monitor-bottom"><div><b style="font-size:11px">تاریخچه پایش و تغییر وضعیت</b><div class="mf-monitor-log" id="mfHealthHistory" style="margin-top:7px">هنوز رویدادی ثبت نشده است.</div></div><div><b style="font-size:11px">آخرین عملیات مدیریت خطا</b><div class="mf-monitor-log" id="mfRecoveryState" style="margin-top:7px">هنوز عملیات مدیریت خطا اجرا نشده است.</div></div></div><p class="note">این پنل وضعیت تشخیصی ماژول‌ها را نمایش می‌دهد؛ امتیاز آن احتمال موفقیت معامله یا تضمین پایداری سرویس نیست. تازه‌سازی نمای پنل فقط داده‌های درون صفحه را می‌خواند.</p></article>
 <article id="jarvisCommandCenter" class="card mf-command"><div class="cardhead"><div><b>مرکز فرماندهی Jarvis</b><div class="muted" style="margin-top:5px">نمای یکپارچه وضعیت، وابستگی مراحل و صف اقدام‌های اولویت‌دار</div></div><div class="controls"><button class="btn" id="mfCommandRefresh" type="button">تحلیل و ساخت صف اقدام</button><button class="btn" id="mfCommandManage" type="button">مدیریت خطا و بازیابی امن</button></div></div><div class="mf-command-kpis"><div class="mf-command-kpi"><small>سلامت سیستم</small><b id="mfCommandScore">—</b></div><div class="mf-command-kpi"><small>خطاهای مهم</small><b id="mfCommandCritical">—</b></div><div class="mf-command-kpi"><small>هشدارها</small><b id="mfCommandWarnings">—</b></div><div class="mf-command-kpi"><small>اقدام‌های پیشنهادی</small><b id="mfCommandActions">—</b></div></div><b style="font-size:11px">زنجیره وابستگی ماژول‌ها</b><div class="mf-command-flow" id="mfCommandFlow"><div class="muted">در انتظار بررسی</div></div><div class="cardhead" style="margin-top:14px"><b>صف اقدام‌ها بر اساس اولویت</b><small id="mfCommandUpdated">هنوز اجرا نشده</small></div><div class="mf-command-queue" id="mfCommandQueue"><div class="mf-log-empty">برای ساخت صف، «تحلیل و ساخت صف اقدام» را بزن.</div></div><section class="mf-task-panel" id="jarvisTaskManager"><div class="cardhead"><div><b>مدیر وظایف و موتور اجرا</b><div class="muted" style="margin-top:5px">تعریف گردش‌کار، کنترل پیش‌نیازها و اجرای مرحله‌ای با ثبت نتیجه</div></div><small id="mfTaskMeta">ذخیره محلی مرورگر</small></div><div class="mf-task-actions"><button class="btn" type="button" data-task-template="health">افزودن: ممیزی سلامت</button><button class="btn" type="button" data-task-template="prepare">افزودن: آماده‌سازی تحلیل</button><button class="btn" type="button" data-task-template="backtest">افزودن: بک‌تست</button><button class="btn" id="mfTaskRunNext" type="button">اجرای وظیفه بعدی</button><button class="btn" id="mfTaskClearDone" type="button">حذف وظایف پایان‌یافته</button></div><div class="mf-task-list" id="mfTaskList"><div class="mf-log-empty">هنوز وظیفه‌ای تعریف نشده است.</div></div><p class="note">وظایف در همین مرورگر ذخیره می‌شوند. هر وظیفه مرحله‌به‌مرحله اجرا می‌شود؛ با شکست یک مرحله، ادامه همان وظیفه متوقف خواهد شد. بک‌تست فقط با حداقل ۱۰۰ کندل بسته اجرا می‌شود. هیچ معامله یا سفارش واقعی ایجاد نمی‌شود.</p></section><p class="note">این مرکز فرماندهی ابتدا وضعیت را می‌خواند و اقدام‌ها را پیشنهاد می‌دهد. اجرای عملیات بازیابی فقط با فشردن دکمه مربوط انجام می‌شود. هیچ سفارش مالی، تغییر سرمایه یا اقدام غیرقابل‌بازگشت خودکار اجرا نمی‌شود.</p></article>
 <article id="jarvisActivityLog" class="card mf-log"><div class="cardhead"><div><b>گزارش عملکرد و لاگ مرکزی Jarvis</b><div class="muted" style="margin-top:5px">ثبت محلی فرمان‌ها، تغییرات رابط، خطاها و نتیجه اجرا</div></div><div class="mf-log-tools"><select id="mfLogFilter" aria-label="فیلتر گزارش"><option value="all">همه رویدادها</option><option value="action">فرمان‌ها</option><option value="ui">تغییرات رابط</option><option value="error">خطاها</option><option value="chat">رویدادهای دستیار</option><option value="recovery">بازیابی</option></select><button class="btn" id="mfLogClear" type="button">پاک‌سازی گزارش</button></div></div><div class="mf-log-summary"><span class="mf-log-chip" id="mfLogCount">۰ رویداد</span><span class="mf-log-chip" id="mfLogErrors">۰ خطا</span><span class="mf-log-chip" id="mfLogLast">آخرین رویداد: —</span></div><div class="mf-log-list" id="mfLogRows"><div class="mf-log-empty">هنوز رویدادی ثبت نشده است.</div></div><p class="note">گزارش در حافظه محلی همین مرورگر ذخیره می‌شود (حداکثر ۲۵۰ رویداد) و بین بازدیدها باقی می‌ماند. متن کامل گفتگو و کلیدهای اتصال ثبت نمی‌شوند. پاک‌سازی فقط گزارش محلی این مرورگر را حذف می‌کند.</p></article>
-<div id="tv_chart_container" style="grid-column:1 / -1;width:100%;min-width:0;height:600px;min-height:600px;border:1px solid #30344d;border-radius:14px;overflow:hidden;background:#0b0e18"></div>
+
 
 
 <script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+// Unified dashboard overview and section navigation
+(function initUnifiedDashboard(){
+ const links=[...document.querySelectorAll('[data-mf-nav]')];
+ links.forEach(link=>link.addEventListener('click',()=>{links.forEach(x=>x.classList.toggle('active',x===link));}));
+ const targets=links.map(x=>document.getElementById(x.dataset.mfNav)).filter(Boolean);
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;links.forEach(x=>x.classList.toggle('active',x.dataset.mfNav===visible.target.id));},{rootMargin:'-18% 0px -65% 0px',threshold:[0,.15,.35]});
+  targets.forEach(el=>observer.observe(el));
+ }
+ function syncOverview(){
+  const crypto=document.getElementById('overviewCrypto'),fx=document.getElementById('overviewFx'),lcr=document.getElementById('overviewLcr'),health=document.getElementById('overviewHealth'),updated=document.getElementById('overviewUpdated');
+  const state=document.getElementById('cryptoState'),eur=document.getElementById('eurusd'),gbp=document.getElementById('gbpusd'),setup=document.getElementById('setupStatus'),score=document.getElementById('mfHealthScore');
+  if(crypto)crypto.textContent=state?.textContent||'در حال اتصال';
+  if(fx)fx.textContent=(eur?.textContent&&eur.textContent!=='—'?eur.textContent:'—')+' / '+(gbp?.textContent&&gbp.textContent!=='—'?gbp.textContent:'—');
+  if(lcr)lcr.textContent=setup?.textContent||'در انتظار کندل';
+  if(health)health.textContent=score?.textContent&&score.textContent!=='—'?score.textContent+'/100':'در انتظار بررسی';
+  if(updated)updated.textContent='آخرین همگام‌سازی نما: '+new Date().toLocaleTimeString('fa-IR');
+ }
+ syncOverview();setInterval(syncOverview,4000);
+})();
+</script>
 <script>
 (function () {
   var chartReady = false;
@@ -236,7 +319,7 @@ body.dark .btn:before{background:linear-gradient(145deg,#334765,#1a2940);box-sha
 <div class="card" style="margin:12px 0;padding:12px"><b>گزارش عملکرد ماهانه</b><div style="overflow-x:auto"><table><thead><tr><th>ماه</th><th>معاملات بسته</th><th>برد</th><th>خالص R</th><th>افت %</th></tr></thead><tbody id="btMonthRows"><tr><td colspan="5">هنوز اجرا نشده</td></tr></tbody></table></div></div>
 <div style="overflow-x:auto"><table><thead><tr><th>جهت</th><th>زمان ورود</th><th>ورود</th><th>حد ضرر</th><th>هدف</th><th>نتیجه (R)</th><th>وضعیت</th></tr></thead><tbody id="btRows"><tr><td colspan="7" class="neutral">هنوز اجرا نشده</td></tr></tbody></table></div></article><article id="tradeModule" class="card span12"><div class="cardhead"><b>موتور مدیریت معامله</b><small id="tradeState">در انتظار ستاپ معتبر</small></div><div class="metric-grid"><div class="metric"><small>ورود پیشنهادی</small><strong id="tradeEntry">—</strong></div><div class="metric"><small>حد ضرر ساختاری</small><strong id="tradeStop">—</strong></div><div class="metric"><small>هدف نقدینگی</small><strong id="tradeTarget">—</strong></div><div class="metric"><small>نسبت ریسک به بازده</small><strong id="tradeRR">—</strong></div></div><div class="metric-grid"><div class="metric"><small>ریسک ثابت</small><strong>۱٪ سرمایه</strong></div><div class="metric"><small>ریسک پولی</small><strong id="tradeRisk">برای محاسبه سرمایه وارد کنید</strong></div><div class="metric"><small>حجم تقریبی</small><strong id="tradeSize">—</strong></div></div><div class="analysis-detail"><label for="riskCapital">سرمایه حساب به واحد ارز مظنه نماد (مثلاً USDT برای BTCUSDT)</label> <input id="riskCapital" type="number" min="0" step="any" placeholder="اختیاری؛ برای محاسبه حجم" style="max-width:260px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px"><p id="tradeDetail">این موتور فقط در صورت وجود ناحیه معتبر، حد ضرر ساختاری و هدف نقدینگی قابل دفاع، طرح معامله می‌سازد. سفارش ارسال نمی‌شود.</p></div></article><article class="card span6"><div class="cardhead"><b>وضعیت اتصال منابع</b><button class="btn" id="refresh">بررسی مجدد</button></div><table><tbody><tr><td>Binance REST</td><td id="restStatus" class="neutral">در انتظار</td></tr><tr><td>Binance WebSocket</td><td id="wsStatus" class="neutral">در انتظار</td></tr><tr><td>Frankfurter FX</td><td id="fxStatus" class="neutral">در انتظار</td></tr><tr><td>XAUS Gold</td><td id="goldStatus" class="neutral">در انتظار</td></tr></tbody></table></article>
 <article class="card span6"><div class="cardhead"><b>محدودیت‌ها و کنترل کیفیت</b><small>شفافیت داده</small></div><p class="note">• کریپتو: Spot؛ برای تحلیل مشتقات به منبع Futures و Open Interest/Funding جدا نیاز است.<br>• فارکس: نرخ مرجع روزانه؛ برای اسکالپ مناسب نیست.<br>• طلا: فقط پس از شناسایی قطعی فیلد قیمت و timestamp نمایش داده خواهد شد.<br>• نفت: بدون منبع تأییدشده، عدد ساختگی تولید نمی‌شود.<br>• این نسخه فقط داده‌خوان است و سفارش معاملاتی ارسال نمی‌کند.</p></article>
-</section><div class="foot">MASTER FINANCE · MARKET DATA ENGINE V1.3 · داده‌ها فقط پس از دریافت موفق از منبع نمایش داده می‌شوند.</div></main>
+</section></div></div><div class="foot">MASTER FINANCE · MARKET DATA ENGINE V1.3 · داده‌ها فقط پس از دریافت موفق از منبع نمایش داده می‌شوند.</div></main>
 <script>
 'use strict';
 let assets=[['BTCUSDT','BTC / USDT','USDT',0],['ETHUSDT','ETH / USDT','USDT',0],['SOLUSDT','SOL / USDT','USDT',0],['XRPUSDT','XRP / USDT','USDT',0],['ADAUSDT','ADA / USDT','USDT',0],['DOGEUSDT','DOGE / USDT','USDT',0],['SHIBUSDT','SHIB / USDT','USDT',0]];
