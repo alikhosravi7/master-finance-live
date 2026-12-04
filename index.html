@@ -1243,7 +1243,7 @@ if ("serviceWorker" in navigator) {
    const symbol=$('cSymbol')?.value||'',tf=$('cInterval')?.value||'',plan=window.MF_LCR_LIVE_PLAN;
    if(!tfMs[tf]){reset('برای اجرای تأیید چندتایم‌فریمی، تایم‌فریم زمینه را روی ۱h یا ۴h قرار بده. کندل ۵m مستقل دریافت می‌شود و جایگزین تایم‌فریم اصلی نیست.');put('lcrDeskHtf','انتخاب ۱h یا ۴h');return}
    if(!plan?.ok||plan.symbol!==symbol||plan.timeframe!==tf){reset('ابتدا نماد را انتخاب کن، تایم‌فریم را روی ۱h یا ۴h بگذار و «دریافت کندل‌ها» را اجرا کن تا ستاپ HTF محاسبه شود.');put('lcrDeskHtf','ستاپ HTF موجود نیست');return}
-   const source=Array.isArray(window.analysisCandles)?window.analysisCandles.filter(x=>x.closed).sort((a,b)=>a.t-b.t):[];
+   const source=Array.isArray(analysisCandles)?analysisCandles.filter(x=>x.closed).sort((a,b)=>a.t-b.t):[];
    const lastHtf=source[source.length-1];if(!lastHtf){reset('کندل بسته‌شده تایم‌فریم بالاتر در دسترس نیست.');return}
    put('lcrDeskHtf','معتبر · '+tf);put('lcrDeskDirection',plan.dir==='bull'?'LONG':'SHORT');put('lcrDeskEntry',price(plan.entry));put('lcrDeskStop',price(plan.stop));put('lcrDeskTarget',price(plan.target));put('lcrDeskRR','1 : '+plan.rr.toFixed(2));
    put('lcrDeskData','در حال دریافت…');
@@ -1257,7 +1257,7 @@ if ("serviceWorker" in navigator) {
  }
  function aFormat(t){return new Date(t).toLocaleString('fa-IR')}
  $('lcr5mRefresh')?.addEventListener('click',()=>refresh(true));
- ['cSymbol','cInterval','loadCandles'].forEach(id=>$(id)?.addEventListener('change',()=>{lastRun=0;refresh(true)}));
+ ['cSymbol','cInterval'].forEach(id=>$(id)?.addEventListener('change',()=>{lastRun=0;refresh(true)}));$('loadCandles')?.addEventListener('click',()=>{lastRun=0;setTimeout(()=>refresh(true),900)});
  window.addEventListener('load',()=>setTimeout(()=>refresh(true),1800));
  window.setInterval(()=>refresh(false),30000);
  window.MFLiveSignalDesk={refresh};
