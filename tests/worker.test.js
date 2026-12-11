@@ -71,6 +71,11 @@ test("Cloudflare AI Worker validates origin, content type, body size and dynamic
     }), env);
     assert.equal(wrongPath.status, 404);
 
+    const wrongPathBeforeLimiter = await worker.fetch(new Request("https://worker.test/not-chat", {
+      method: "POST", headers: { Origin: allowedOrigin, "Content-Type": "application/json" }, body: "{}"
+    }), { ...env, REQUIRE_RATE_LIMITER: "true" });
+    assert.equal(wrongPathBeforeLimiter.status, 404);
+
     const malformed = await worker.fetch(new Request("https://worker.test/api/chat", {
       method: "POST", headers: { Origin: allowedOrigin, "Content-Type": "application/json" }, body: "{"
     }), env);
