@@ -20,12 +20,17 @@ const OUT = path.resolve(process.cwd(), "reports", "lcr-mtf-5m-report.json");
 function loadEngine(symbol, timeframe) {
   const html = fs.readFileSync(path.resolve(process.cwd(), "index.html"), "utf8");
   const start = html.indexOf("function buildLcrSnapshot(");
-  const end = html.indexOf("function runLcrBacktest()", start);
-  if (start < 0 || end <= start) throw new Error("Production LCR functions not found");
+  const backtestEnd = html.indexOf("function runLcrBacktest()", start);
+  const planStart = html.indexOf("function buildLcrMechanicalPlan(", backtestEnd);
+  const planEnd = html.indexOf("function renderTradePlan(", planStart);
+  if (start < 0 || backtestEnd <= start || planStart < 0 || planEnd <= planStart) {
+    throw new Error("Production LCR snapshot/trade-plan functions not found");
+  }
+  const engineSource = html.slice(start, backtestEnd) + html.slice(planStart, planEnd);
   const getElement = id => ({
     value: id === "btWaitBars" ? "10" : id === "cSymbol" ? symbol : id === "cInterval" ? timeframe : ""
   });
-  return new Function("$", html.slice(start, end) + "; return {buildLcrSnapshot,buildLcrMechanicalPlan,summarizeLcrTrades};")(getElement);
+  return new Function("$", engineSource + "; return {buildLcrSnapshot,buildLcrMechanicalPlan,summarizeLcrTrades};")(getElement);
 }
 
 async function fetchCandles(symbol, interval, limit) {
