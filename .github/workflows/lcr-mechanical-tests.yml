@@ -6,6 +6,7 @@ on:
     paths:
       - "index.html"
       - "tests/**"
+      - "ai/worker.js"
       - ".github/workflows/lcr-mechanical-tests.yml"
   pull_request:
     paths:
@@ -28,4 +29,4 @@ jobs:
         with:
           node-version: "20"
       - name: Run mechanical LCR tests
-        run: node --test tests/lcr-mechanical.test.js
+        run: node --test tests/*.test.js
