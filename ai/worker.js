@@ -3,6 +3,36 @@ const MAX_BODY_BYTES = 24 * 1024;
 const MAX_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 3000;
 
+async function readTextLimited(request, maxBytes) {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        const error = new Error("REQUEST_TOO_LARGE");
+        error.code = "REQUEST_TOO_LARGE";
+        throw error;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+}
+
 function corsHeaders(origin, allowedOrigin) {
   const ok = origin === allowedOrigin;
   return {
@@ -71,12 +101,18 @@ export default {
     if (!env.OPENAI_API_KEY) return json({ error: "Worker secret OPENAI_API_KEY is not configured." }, 503, headers);
     const declaredLength = Number(request.headers.get("Content-Length") || 0);
     if (declaredLength > MAX_BODY_BYTES) return json({ error: "Request too large." }, 413, headers);
-    let body;
+    const contentType = request.headers.get("Content-Type") || "";
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) return json({ error: "Content-Type must be application/json." }, 415, headers);
+    let raw;
     try {
-      const raw = await request.text();
-      if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) return json({ error: "Request too large." }, 413, headers);
-      body = JSON.parse(raw);
-    } catch { return json({ error: "Invalid JSON body." }, 400, headers); }
+      raw = await readTextLimited(request, MAX_BODY_BYTES);
+    } catch (error) {
+      if (error && error.code === "REQUEST_TOO_LARGE") return json({ error: "Request too large." }, 413, headers);
+      return json({ error: "Could not read request body." }, 400, headers);
+    }
+    let body;
+    try { body = JSON.parse(raw); }
+    catch { return json({ error: "Invalid JSON body." }, 400, headers); }
     if (!Array.isArray(body.messages) || !body.messages.length) return json({ error: "messages must be a non-empty array." }, 400, headers);
     const messages = body.messages.slice(-MAX_MESSAGES).map(m => {
       if (!m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string") return null;
