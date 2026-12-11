@@ -5,3 +5,10 @@ compatibility_date = "2026-11-15"
 [vars]
 OPENAI_MODEL = "gpt-6.2-sol"
 ALLOWED_ORIGIN = "https://alikhosravi7.github.io"
+REQUIRE_RATE_LIMITER = "true"
+
+# Edge-local per-IP rate limit. Requests are rejected if this binding is unavailable.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }
