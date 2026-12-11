@@ -114,12 +114,14 @@ export default {
       }
       if (!parsed || typeof parsed.reply !== "string") return json({ error: "Invalid assistant response schema." }, 502, headers);
       if (body.reviewOnly === true) return json({ reply: parsed.reply.slice(0, 4000), actions: [] }, 200, headers);
-      const symbols = new Set(["BTCUSDT","ETHUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","SHIBUSDT"]);
+      // The dashboard maintains the authoritative live Spot symbol list and validates again before execution.
+      // Keep server-side syntax validation broad so newly listed/delisted pairs are not hard-coded here.
+      const validSpotSymbolShape = value => typeof value === "string" && /^[A-Z0-9]{3,30}$/.test(value);
       const frames = new Set(["1m","5m","15m","1h","4h"]);
       const validActions = [];
       for (const action of (Array.isArray(parsed.actions) ? parsed.actions : []).slice(0, 8)) {
         if (!action || typeof action.type !== "string") continue;
-        if (action.type === "set_symbol" && symbols.has(action.value)) validActions.push({ type: action.type, value: action.value });
+        if (action.type === "set_symbol" && validSpotSymbolShape(action.value)) validActions.push({ type: action.type, value: action.value });
         else if (action.type === "set_timeframe" && frames.has(action.value)) validActions.push({ type: action.type, value: action.value });
         else if (["run_error_manager","run_health_check","run_diagnostics","recover_data","load_candles","load_history","run_backtest","refresh_market","refresh_analysis"].includes(action.type)) validActions.push({ type: action.type });
         else if (action.type === "set_theme" && ["dark","light"].includes(action.value)) validActions.push({ type: action.type, value: action.value });
