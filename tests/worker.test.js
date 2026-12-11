@@ -33,10 +33,51 @@ test("Cloudflare AI Worker validates origin, content type, body size and dynamic
     }), env);
     assert.equal(wrongType.status, 415);
 
+    const preflight = await worker.fetch(new Request("https://worker.test/api/chat", {
+      method: "OPTIONS", headers: { Origin: allowedOrigin }
+    }), env);
+    assert.equal(preflight.status, 204);
+
+    const wrongPath = await worker.fetch(new Request("https://worker.test/not-chat", {
+      method: "POST", headers: { Origin: allowedOrigin, "Content-Type": "application/json" }, body: "{}"
+    }), env);
+    assert.equal(wrongPath.status, 404);
+
+    const malformed = await worker.fetch(new Request("https://worker.test/api/chat", {
+      method: "POST", headers: { Origin: allowedOrigin, "Content-Type": "application/json" }, body: "{"
+    }), env);
+    assert.equal(malformed.status, 400);
+
     const oversized = await worker.fetch(new Request("https://worker.test/api/chat", {
       method: "POST", headers: { Origin: allowedOrigin, "Content-Type": "application/json" }, body: "x".repeat(25 * 1024)
     }), env);
     assert.equal(oversized.status, 413);
+
+    global.fetch = async () => new Response("x".repeat(1024 * 1024 + 1), { status: 200 });
+    const oversizedUpstream = await worker.fetch(new Request("https://worker.test/api/chat", {
+      method: "POST", headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "test" }] })
+    }), env);
+    assert.equal(oversizedUpstream.status, 502);
+
+    global.fetch = async () => new Response("not-json", { status: 200 });
+    const invalidUpstream = await worker.fetch(new Request("https://worker.test/api/chat", {
+      method: "POST", headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "test" }] })
+    }), env);
+    assert.equal(invalidUpstream.status, 502);
+
+    global.fetch = async () => new Response(JSON.stringify({ error: { message: "private provider detail" } }), { status: 429 });
+    const rateLimitedUpstream = await worker.fetch(new Request("https://worker.test/api/chat", {
+      method: "POST", headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "test" }] })
+    }), env);
+    assert.equal(rateLimitedUpstream.status, 429);
+    assert.doesNotMatch(await rateLimitedUpstream.text(), /private provider detail/);
+
+    global.fetch = async () => new Response(JSON.stringify({
+      output_text: JSON.stringify({ reply: "ok", actions: [{ type: "set_symbol", value: "LTCUSDT" }] })
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
 
     const valid = await worker.fetch(new Request("https://worker.test/api/chat", {
       method: "POST",
