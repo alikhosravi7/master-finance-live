@@ -75,9 +75,12 @@ test("Cloudflare AI Worker validates origin, content type, body size and dynamic
     assert.equal(rateLimitedUpstream.status, 429);
     assert.doesNotMatch(await rateLimitedUpstream.text(), /private provider detail/);
 
-    global.fetch = async () => new Response(JSON.stringify({
-      output_text: JSON.stringify({ reply: "ok", actions: [{ type: "set_symbol", value: "LTCUSDT" }] })
-    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    global.fetch = async () => {
+      upstreamCalls++;
+      return new Response(JSON.stringify({
+        output_text: JSON.stringify({ reply: "ok", actions: [{ type: "set_symbol", value: "LTCUSDT" }] })
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    };
 
     const valid = await worker.fetch(new Request("https://worker.test/api/chat", {
       method: "POST",
