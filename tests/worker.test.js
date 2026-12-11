@@ -8,7 +8,7 @@ const path = require("node:path");
 const source = fs.readFileSync(path.join(__dirname, "..", "ai", "worker.js"), "utf8");
 const workerUrl = "data:text/javascript;base64," + Buffer.from(source).toString("base64");
 
-test("Cloudflare AI Worker validates origin, content type, body size and dynamic symbols", async () => {
+test("Cloudflare AI Worker validates origin, routing, content type, body size, rate limits and dynamic symbols", async () => {
   const { default: worker } = await import(workerUrl);
   const oldFetch = global.fetch;
   try {
