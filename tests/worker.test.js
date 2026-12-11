@@ -45,7 +45,8 @@ test("Cloudflare AI Worker validates origin, content type, body size and dynamic
     assert.equal(methodNotAllowed.headers.get("Allow"), "POST, OPTIONS");
 
     const missingClientIpEnv = {
-      ...requiredLimiterEnv,
+      ...env,
+      REQUIRE_RATE_LIMITER: "true",
       RATE_LIMITER: { limit: async () => ({ success: true }) }
     };
     const missingClientIp = await worker.fetch(new Request("https://worker.test/api/chat", {
@@ -55,7 +56,8 @@ test("Cloudflare AI Worker validates origin, content type, body size and dynamic
     assert.equal(missingClientIp.status, 403);
 
     const failingLimiterEnv = {
-      ...requiredLimiterEnv,
+      ...env,
+      REQUIRE_RATE_LIMITER: "true",
       RATE_LIMITER: { limit: async () => { throw new Error("internal limiter detail"); } }
     };
     const failingLimiter = await worker.fetch(new Request("https://worker.test/api/chat", {
