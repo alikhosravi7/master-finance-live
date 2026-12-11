@@ -98,6 +98,8 @@ export default {
     const headers = corsHeaders(origin, allowedOrigin);
     if (origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, headers);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    if (new URL(request.url).pathname !== "/api/chat") return json({ error: "Not found." }, 404, headers);
+    if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { ...headers, Allow: "POST, OPTIONS" });
     if (env.REQUIRE_RATE_LIMITER === "true" && !env.RATE_LIMITER) {
       return json({ error: "Worker rate limiter is not configured." }, 503, headers);
     }
@@ -111,8 +113,6 @@ export default {
         return json({ error: "Rate limiter unavailable." }, 503, headers);
       }
     }
-    if (new URL(request.url).pathname !== "/api/chat") return json({ error: "Not found." }, 404, headers);
-    if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { ...headers, Allow: "POST, OPTIONS" });
     if (!env.OPENAI_API_KEY) return json({ error: "Worker secret OPENAI_API_KEY is not configured." }, 503, headers);
     const declaredLength = Number(request.headers.get("Content-Length") || 0);
     if (declaredLength > MAX_BODY_BYTES) return json({ error: "Request too large." }, 413, headers);
