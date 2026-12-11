@@ -17,12 +17,15 @@ const SLIPPAGE_BPS_PER_SIDE = 2;
 const ENTRY_WAIT_SCENARIOS = [10, 24];
 const OUT = path.resolve(process.cwd(), "reports", "lcr-mtf-5m-report.json");
 
-function loadEngine() {
+function loadEngine(symbol, timeframe) {
   const html = fs.readFileSync(path.resolve(process.cwd(), "index.html"), "utf8");
   const start = html.indexOf("function buildLcrSnapshot(");
   const end = html.indexOf("function runLcrBacktest()", start);
-  if (start < 0 || end <= start) throw new Error("Production LCR snapshot function not found");
-  return new Function(html.slice(start, end) + "; return {buildLcrSnapshot,summarizeLcrTrades};")();
+  if (start < 0 || end <= start) throw new Error("Production LCR functions not found");
+  const getElement = id => ({
+    value: id === "btWaitBars" ? "10" : id === "cSymbol" ? symbol : id === "cInterval" ? timeframe : ""
+  });
+  return new Function("$", html.slice(start, end) + "; return {buildLcrSnapshot,buildLcrMechanicalPlan,summarizeLcrTrades};")(getElement);
 }
 
 async function fetchCandles(symbol, interval, limit) {
@@ -69,22 +72,6 @@ async function fetchCandles(symbol, interval, limit) {
   return {candles:rows,quality:{closedCandles:rows.length,duplicates,invalidOhlc,gaps,from:rows[0]?.t??null,to:rows.at(-1)?.t??null}};
 }
 
-function planFromSnapshot(a,snap){
-  const entry=(snap.zone.lo+snap.zone.hi)/2;
-  const sweep=a[snap.sw.i];
-  if(!sweep)return null;
-  const buffer=Math.max(snap.atr*.1,Math.abs(entry)*.0001);
-  const stop=snap.dir==="bull"?Math.min(snap.zone.lo,sweep.l)-buffer:Math.max(snap.zone.hi,sweep.h)+buffer;
-  if((snap.dir==="bull"&&stop>=entry)||(snap.dir==="bear"&&stop<=entry))return null;
-  const candidates=(snap.dir==="bull"?snap.highs.filter(p=>p.p>entry):snap.lows.filter(p=>p.p<entry)).map(p=>p.p);
-  const pool=snap.dir==="bull"?(snap.eqh&&snap.eqh.level>entry?snap.eqh.level:null):(snap.eql&&snap.eql.level<entry?snap.eql.level:null);
-  if(pool!==null)candidates.push(pool);
-  const target=snap.dir==="bull"?(candidates.length?Math.min(...candidates):null):(candidates.length?Math.max(...candidates):null);
-  if(!Number.isFinite(target))return null;
-  const risk=Math.abs(entry-stop),reward=Math.abs(target-entry),rr=reward/risk;
-  if(!Number.isFinite(rr)||rr<3)return null;
-  return {dir:snap.dir,entry,stop,target,rr,sw:snap.sw,eventIndex:snap.eventIndex,zone:snap.zone,atr:snap.atr,eventKind:snap.eventKind};
-}
 
 function simulateMtf(engine,htf,ltf,fromLtf,toLtf,htfIntervalMs,entryWaitBars){
   const trades=[],unfilledDetails=[];let unfilled=0,blockedSignals=0,blockedUntil=fromLtf-1,detectedSetups=0,validPlans=0,rejectedPlans=0;
@@ -98,8 +85,9 @@ function simulateMtf(engine,htf,ltf,fromLtf,toLtf,htfIntervalMs,entryWaitBars){
     const key=[snap.dir,snap.sw.i,snap.eventIndex,snap.zone.lo,snap.zone.hi].join("|");
     if(seenSetups.has(key))continue;
     seenSetups.add(key);detectedSetups++;
-    const plan=planFromSnapshot(htf.slice(0,i+1),snap);
-    if(!plan){rejectedPlans++;continue}
+    // Use the exact production trade-plan builder, not a second validation-only copy.
+    const plan=engine.buildLcrMechanicalPlan(htf.slice(0,i+1));
+    if(!plan.ok){rejectedPlans++;continue}
     validPlans++;
     let signalIndex=ltf.findIndex((c,j)=>j>=fromLtf&&j<toLtf&&c.t>=signalTime);
     if(signalIndex<0)continue;
@@ -143,18 +131,19 @@ function simulateMtf(engine,htf,ltf,fromLtf,toLtf,htfIntervalMs,entryWaitBars){
 }
 
 async function main(){
-  const engine=loadEngine();
   const report={generatedAt:new Date().toISOString(),source:"Binance Spot public klines API",setupTimeframes:HTF_INTERVALS,executionTimeframe:LTF_INTERVAL,
     requested5mCandles:LTF_LIMIT,entryWaitScenarios:ENTRY_WAIT_SCENARIOS,
     assumptions:{feeBpsPerSide:FEE_BPS_PER_SIDE,slippageBpsPerSide:SLIPPAGE_BPS_PER_SIDE,entry:"50% of fresh HTF OB/FVG zone, evaluated on subsequent 5m candles",minimumRR:3,stopFirstOnSameCandle:true,noParameterOptimization:true,noLiveOrders:true},
     results:[]};
   for(const symbol of SYMBOLS){
     try{
+      const engineByTimeframe = {};
       const ltfResult=await fetchCandles(symbol,LTF_INTERVAL,LTF_LIMIT);
       const ltf=ltfResult.candles;
       if(ltf.length<500)throw new Error("Insufficient 5m data");
       const split=Math.floor(ltf.length*.7);
       for(const htfInterval of HTF_INTERVALS){
+        const engine = engineByTimeframe[htfInterval] || (engineByTimeframe[htfInterval] = loadEngine(symbol, htfInterval));
         const htfMs=htfInterval==="4h"?4*3600000:3600000;
         const htfBarsPerLtf=Math.round(htfMs/300000);
         const warmupBars=Math.ceil(HTF_WARMUP_HOURS*3600000/htfMs);
