@@ -38,6 +38,34 @@ test("Cloudflare AI Worker validates origin, content type, body size and dynamic
     }), env);
     assert.equal(preflight.status, 204);
 
+    const methodNotAllowed = await worker.fetch(new Request("https://worker.test/api/chat", {
+      method: "GET", headers: { Origin: allowedOrigin }
+    }), env);
+    assert.equal(methodNotAllowed.status, 405);
+    assert.equal(methodNotAllowed.headers.get("Allow"), "POST, OPTIONS");
+
+    const missingClientIpEnv = {
+      ...requiredLimiterEnv,
+      RATE_LIMITER: { limit: async () => ({ success: true }) }
+    };
+    const missingClientIp = await worker.fetch(new Request("https://worker.test/api/chat", {
+      method: "POST", headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "test" }] })
+    }), missingClientIpEnv);
+    assert.equal(missingClientIp.status, 403);
+
+    const failingLimiterEnv = {
+      ...requiredLimiterEnv,
+      RATE_LIMITER: { limit: async () => { throw new Error("internal limiter detail"); } }
+    };
+    const failingLimiter = await worker.fetch(new Request("https://worker.test/api/chat", {
+      method: "POST",
+      headers: { Origin: allowedOrigin, "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.12" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "test" }] })
+    }), failingLimiterEnv);
+    assert.equal(failingLimiter.status, 503);
+    assert.doesNotMatch(await failingLimiter.text(), /internal limiter detail/);
+
     const wrongPath = await worker.fetch(new Request("https://worker.test/not-chat", {
       method: "POST", headers: { Origin: allowedOrigin, "Content-Type": "application/json" }, body: "{}"
     }), env);
