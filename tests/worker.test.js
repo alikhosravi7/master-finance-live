@@ -75,6 +75,28 @@ test("Cloudflare AI Worker validates origin, content type, body size and dynamic
     assert.equal(rateLimitedUpstream.status, 429);
     assert.doesNotMatch(await rateLimitedUpstream.text(), /private provider detail/);
 
+    const requiredLimiterEnv = { ...env, REQUIRE_RATE_LIMITER: "true" };
+    const missingLimiter = await worker.fetch(new Request("https://worker.test/api/chat", {
+      method: "POST", headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "test" }] })
+    }), requiredLimiterEnv);
+    assert.equal(missingLimiter.status, 503);
+
+    const blockedLimiterEnv = {
+      ...requiredLimiterEnv,
+      RATE_LIMITER: { limit: async ({ key }) => ({ success: key !== "192.0.2.10" }) }
+    };
+    const rateLimited = await worker.fetch(new Request("https://worker.test/api/chat", {
+      method: "POST",
+      headers: { Origin: allowedOrigin, "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.10" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "test" }] })
+    }), blockedLimiterEnv);
+    assert.equal(rateLimited.status, 429);
+
+    const allowedLimiterEnv = {
+      ...requiredLimiterEnv,
+      RATE_LIMITER: { limit: async ({ key }) => ({ success: key === "192.0.2.11" }) }
+    };
     global.fetch = async () => {
       upstreamCalls++;
       return new Response(JSON.stringify({
@@ -84,9 +106,9 @@ test("Cloudflare AI Worker validates origin, content type, body size and dynamic
 
     const valid = await worker.fetch(new Request("https://worker.test/api/chat", {
       method: "POST",
-      headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
+      headers: { Origin: allowedOrigin, "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.11" },
       body: JSON.stringify({ messages: [{ role: "user", content: "change symbol to LTCUSDT" }] })
-    }), env);
+    }), allowedLimiterEnv);
     const payload = await valid.json();
     assert.equal(valid.status, 200);
     assert.equal(payload.reply, "ok");
