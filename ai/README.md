@@ -161,3 +161,21 @@ https://master-finance-ai.<account>.workers.dev/api/chat
 - پیش‌نیازهای صریح: تازه‌سازی تحلیل ساختاری حداقل ۳۰ کندل بسته می‌خواهد؛ بک‌تست حداقل ۱۰۰ کندل بسته می‌خواهد. آماده‌سازی تحلیل ابتدا دریافت کندل را اجرا و سپس تحلیل را تازه می‌کند.
 - وظایف در `localStorage` مرورگر با کلید `mf_jarvis_tasks_v1` نگهداری می‌شوند (حداکثر ۴۰ وظیفه). داده‌ها بین مرورگرها/دستگاه‌ها همگام نمی‌شوند.
 - اجرای وظیفه فقط با کلیک کاربر روی «اجرای وظیفه بعدی» آغاز می‌شود. اجرای موازی، زمان‌بندی پس‌زمینه، سفارش‌گذاری و عملیات مالی در این نسخه وجود ندارد.
+
+## استقرار کنترل‌شده از GitHub Actions
+
+برای اینکه استقرار Worker از همان فایل پیکربندی و binding محدودسازی نرخ انجام شود، Workflow دستی زیر به مخزن اضافه شده است:
+
+- مسیر: `.github/workflows/deploy-cloudflare-worker.yml`
+- اجرا: GitHub → Actions → Deploy Cloudflare AI Worker → Run workflow
+- Workflow به‌صورت خودکار با هر Push اجرا نمی‌شود؛ استقرار Production فقط با اجرای دستی انجام می‌شود.
+- پیش از اجرا، در Settings → Secrets and variables → Actions دو Repository Secret با نام‌های دقیق زیر ثبت کن:
+  - `CLOUDFLARE_API_TOKEN`: توکن Cloudflare با دسترسی حداقلی لازم برای ویرایش Worker در همان حساب. اگر Worker هنوز وجود ندارد و باید ساخته شود، توکن باید مجوز ایجاد Worker هم داشته باشد.
+  - `CLOUDFLARE_ACCOUNT_ID`: شناسه حساب Cloudflare.
+- Workflow دستور `wrangler deploy --config ai/wrangler.toml` را اجرا می‌کند؛ بنابراین Rate Limiter binding از پیکربندی نسخه‌بندی‌شده خوانده می‌شود.
+- پس از اولین Deploy، در Cloudflare Worker → Settings → Variables and Secrets، مقدار `OPENAI_API_KEY` را به‌صورت Secret تنظیم کن. این مقدار نباید در GitHub، کد یا فایل Wrangler قرار بگیرد.
+- پس از تنظیم Secret، یک بار دیگر Workflow را اجرا کن تا نسخه نهایی Worker منتشر شود.
+- `OPENAI_MODEL` و `ALLOWED_ORIGIN` از `ai/wrangler.toml` می‌آیند. بررسی کن مدل انتخابی در حساب API فعال و مجاز باشد.
+- خروجی موفق GitHub Actions فقط Deploy را تأیید می‌کند؛ تست عملیاتی endpoint باید بعد از آن انجام شود.
+
+**مهم:** تا زمانی که هر دو Secret در GitHub تنظیم نشده‌اند و Worker در Cloudflare Deploy نشده است، این Workflow عمداً قابل تکمیل نیست. کلید API هوش مصنوعی را در Secretهای GitHub قرار نده؛ آن را فقط مستقیماً در Cloudflare Worker Secret ذخیره کن.
