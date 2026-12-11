@@ -2,6 +2,8 @@ const DEFAULT_ORIGIN = "https://alikhosravi7.github.io";
 const MAX_BODY_BYTES = 24 * 1024;
 const MAX_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 3000;
+const MAX_UPSTREAM_BYTES = 1024 * 1024;
+const UPSTREAM_TIMEOUT_MS = 20000;
 
 async function readTextLimited(request, maxBytes) {
   const reader = request.body?.getReader();
@@ -75,7 +77,7 @@ const SYSTEM_PROMPT = `تو دستیار هوشمند اختصاصی نرم‌ا
 - اگر کاربر فقط سؤال پرسیده، actions را آرایه خالی قرار بده. اگر خواسته کاری در نرم‌افزار انجام شود، اقدامات لازم را با ترتیب صحیح در actions قرار بده و فقط از این فهرست استفاده کن:
   * run_health_check: گزارش سلامت ماژول‌ها، امتیاز کلی و تاریخچه محدود تغییر وضعیت؛ فقط‌خواندنی\n  * run_diagnostics: اجرای عیب‌یابی فقط‌خواندنی وضعیت فعلی
   * recover_data: دریافت مجدد کندل‌های نماد/تایم‌فریم فعلی؛ فقط یک تلاش مجدد محدود پس از شکست دریافت
-  * set_symbol: value یکی از BTCUSDT, ETHUSDT, SOLUSDT, XRPUSDT, ADAUSDT, DOGEUSDT, SHIBUSDT
+  * set_symbol: value باید نماد فعال Binance Spot باشد که در فهرست زنده نمادهای داشبورد وجود دارد؛ فهرست را محدود به چند نماد ثابت نکن. داشبورد پیش از اجرا دوباره نماد را اعتبارسنجی می‌کند.
   * set_timeframe: value یکی از 1m, 5m, 15m, 1h, 4h
   * load_candles: دریافت کندل‌های اخیر
   * load_history: دریافت تاریخچه در بازه‌ای که کاربر قبلاً در پنل تعیین کرده است؛ اگر تاریخ تعیین نشده، به‌جای اجرای آن سؤال بپرس.
@@ -123,21 +125,32 @@ export default {
     const context = body.context && typeof body.context === "object" ? JSON.stringify(body.context).slice(0, 7000) : "{}";
     const instructions = SYSTEM_PROMPT + "\n\nوضعیت فعلی قابل‌مشاهده داشبورد (JSON؛ ممکن است برخی مقادیر ناموجود باشند):\n" + context;
     try {
-      const upstream = await fetch("https://api.openai.com/v1/responses", {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: env.OPENAI_MODEL || "gpt-6.2-sol",
-          instructions,
-          input: messages,
-          max_output_tokens: 900,
-          store: false
-        })
-      });
-      const result = await upstream.json().catch(() => ({}));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+      let upstream;
+      let upstreamText;
+      try {
+        upstream = await fetch("https://api.openai.com/v1/responses", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: env.OPENAI_MODEL || "gpt-6.2-sol",
+            instructions,
+            input: messages,
+            max_output_tokens: 900,
+            store: false
+          }),
+          signal: controller.signal
+        });
+        upstreamText = await readTextLimited(upstream, MAX_UPSTREAM_BYTES);
+      } finally {
+        clearTimeout(timeout);
+      }
+      let result;
+      try { result = JSON.parse(upstreamText); }
+      catch { return json({ error: "AI service returned an invalid response." }, 502, headers); }
       if (!upstream.ok) {
-        const message = result.error && result.error.message ? result.error.message : "Upstream AI request failed.";
-        return json({ error: message.slice(0, 400) }, upstream.status === 429 ? 429 : 502, headers);
+        return json({ error: "AI service request failed." }, upstream.status === 429 ? 429 : 502, headers);
       }
       const rawReply = extractText(result);
       if (!rawReply) return json({ error: "The AI returned an empty response." }, 502, headers);
