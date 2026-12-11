@@ -8,7 +8,8 @@
 - **گزارش پایلوت تاریخی:** [LCR_HISTORICAL_PILOT_2026-12-03.md](./LCR_HISTORICAL_PILOT_2026-12-03.md)
 - **پروتکل Forward Test کاغذی:** [LCR_FORWARD_TEST_PROTOCOL.md](./LCR_FORWARD_TEST_PROTOCOL.md)
 - **گزارش ورود ۵ دقیقه‌ای:** [LCR_5M_ENTRY_VALIDATION_2026-12-03.md](./LCR_5M_ENTRY_VALIDATION_2026-12-03.md)
-- **آزمون‌های رگرسیون:** [tests/lcr-mechanical.test.js](./tests/lcr-mechanical.test.js)
+- **آزمون‌های موتور LCR:** [tests/lcr-mechanical.test.js](./tests/lcr-mechanical.test.js)
+- **آزمون‌های امنیت Worker:** [tests/worker.test.js](./tests/worker.test.js)
 
 ## وضعیت انتشار
 
