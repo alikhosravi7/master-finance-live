@@ -6,12 +6,13 @@ on:
     paths:
       - "index.html"
       - "tests/**"
-      - "ai/worker.js"
+      - "ai/**"
       - ".github/workflows/lcr-mechanical-tests.yml"
   pull_request:
     paths:
       - "index.html"
       - "tests/**"
+      - "ai/**"
       - ".github/workflows/lcr-mechanical-tests.yml"
   workflow_dispatch:
 
